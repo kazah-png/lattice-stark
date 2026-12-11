@@ -18,7 +18,9 @@
 | **ML-DSA-65** | FIPS 204 | ✅ **NIST ACVP KATs**: keyGen, sigGen (deterministic + hedged, internal + external), sigVer |
 | Goldilocks field + radix-2 FFT | $p = 2^{64}-2^{32}+1$ | ✅ checked against `u128` reference |
 | Rescue-Prime sponge | $m=12$, $\alpha=7$, Cauchy MDS, 7 rounds | ✅ cross-checked with an independent Python model |
-| zk-STARK (AIR + DEEP-ALI + FRI) | transparent, Fiat–Shamir | ✅ completeness, soundness and ZK tests |
+| Quadratic extension $\mathbb F_{p^2} = \mathbb F_p[u]/(u^2-7)$ | all STARK challenges | ✅ field axioms, Frobenius, non-residue checks |
+| zk-STARK (AIR + DEEP-ALI + FRI) | transparent, Fiat–Shamir, grinding | ✅ completeness, soundness, ZK and serialization tests |
+| Statements | Rescue-Prime preimage, hash chain $H^k(w)$, Fibonacci | ✅ ~104-bit conjectured soundness by default |
 
 > ⚠️ **Research / educational code. Not audited.** Read [SECURITY.md](SECURITY.md) before using it for anything that matters.
 
@@ -28,10 +30,14 @@
 
 ```bash
 cargo build --release
-cargo test --release                      # 27 unit + 36 integration + 1 doc test
+cargo test --release                      # 31 unit + 40 integration + 1 doc test
 cargo clippy --all-targets -- -D warnings
-cargo run --release -- --demo             # PQ handshake + signature + ZK proof
+cargo run --release -- --demo             # PQ handshake + signature + ZK proofs
 cargo run --release -- --bench            # micro-benchmarks
+
+# Prove / verify with files (K = 1: plain preimage; K = 2^j: hash chain H^K)
+cargo run --release -- prove  <secret: 64 hex> proof.bin --chain 16   # prints the digest
+cargo run --release -- verify <digest: 64 hex> proof.bin --chain 16
 ```
 
 ```rust
@@ -53,8 +59,10 @@ assert!(ml_dsa::verify(&pk, b"msg", b"ctx", &sig));
 
 // zk-STARK: prove knowledge of w with RescuePrime(w) = digest, without revealing w
 let w = [Fp::new(1), Fp::new(2), Fp::new(3), Fp::new(4)];
-let params = StarkParams::default(); // blowup 8, 32 queries, zero-knowledge on
+let params = StarkParams::default(); // blowup 8, 32 queries, 8 grinding bits, ZK on
 let (digest, proof) = stark::prove_rescue_preimage(&w, &params, &[42u8; 32]).unwrap();
+let bytes = proof.to_bytes(); // canonical, versioned encoding
+let proof = stark::StarkProof::from_bytes(&bytes).unwrap();
 stark::verify_rescue_preimage(&digest, &proof, &params).unwrap();
 ```
 
@@ -123,6 +131,9 @@ Trace: 8 rows × 12 columns, row $r$ = sponge state before round $r$. The invers
 $$P_i(\mathbf s, \mathbf s') = \Big(\big(M^{-1}\mathbf s' - M^{-1}\mathbf c_{2r+1}\big)_i\Big)^{7} - \big(M\,\mathbf s^{7} + \mathbf c_{2r}\big)_i = 0 .$$
 Boundary constraints fix the length tag and padding lanes of row 0 and the digest lanes of row 7; the 4 preimage lanes are free (secret).
 
+**Hash chains** $y = H^k(w)$ stack $k$ permutation blocks ($n = 8k$ rows). A periodic selector $s$ (1 on round rows, 0 on the last row of each block) switches between the round constraint and a *link* constraint that copies the previous digest into the next block's rate and resets capacity/padding:
+$$\mathrm{out}_i = s\cdot P_i(\mathbf s, \mathbf s') + (1-s)\cdot L_i(\mathbf s, \mathbf s'),\qquad \deg = 8 .$$
+
 ### 2.3 DEEP-ALI composition
 
 Let $H=\langle g\rangle$, $|H| = n$, and $D = s\cdot\langle\omega\rangle$, $|D| = M = \rho^{-1}N$. With transcript challenges $\alpha_k,\beta_b$:
@@ -131,7 +142,9 @@ which is a polynomial of degree $< dN$ **iff** every constraint holds. It is com
 $$f(X) = \sum_j \gamma_j\frac{\tilde t_j(X) - \tilde t_j(z)}{X - z} + \gamma'_j\frac{\tilde t_j(X) - \tilde t_j(gz)}{X - gz} + \sum_i \gamma''_i\frac{H_i(X) - H_i(z)}{X - z} + \gamma_R R(X)$$
 must have degree $< N$, which FRI proves.
 
-**Zero knowledge.** $\tilde t_j = t_j + Z_H\cdot r_j$ with $Z_H = X^n - 1$ and random $r_j$ of degree $\ge 2Q+2$, so the $2Q$ opened LDE values plus the 2 OOD values of every column are uniformly random; the random mask $R$ (degree $<N$) hides the FRI codeword.
+**Extension-field challenges.** The trace stays in $\mathbb F_p$, but $\alpha_k, \beta_b, z, \gamma$ and every FRI $\beta_i$ are drawn from $\mathbb F_{p^2} = \mathbb F_p[u]/(u^2-7)$ ($7$ is a non-residue, $|\mathbb F_{p^2}|\approx 2^{128}$). AIR constraints are written once, generically over a `FieldElement` trait, and evaluated over $\mathbb F_p$ by the prover and over $\mathbb F_{p^2}$ at $z$ by the verifier. Each $H_i$ is committed as two base-field columns (re, im).
+
+**Zero knowledge.** $\tilde t_j = t_j + Z_H\cdot r_j$ with $Z_H = X^n - 1$ and random $r_j$ of degree $\ge 2Q+4$, so the $2Q$ opened LDE values plus the two $\mathbb F_{p^2}$ OOD values (4 base-field functionals) of every column are uniformly random; the random mask $R$ (degree $<N$) hides the FRI codeword.
 
 ### 2.4 FRI and its soundness
 
@@ -148,7 +161,15 @@ $$\varepsilon_{\text{query}} \le (1-\delta)^Q .$$
 
 The tests measure exactly this: for a random (far) codeword a single query is rejected 224/256 times, matching $1-\rho = 7/8$.
 
-*Field-size terms.* The DEEP-ALI check and the FRI commit phase add $\approx (dN + M)/|\mathbb F|$. All challenges here come from the 64-bit **base** field, so for the Rescue statement ($d=7$, $N=128$, $M=1024$) the end-to-end conjectured soundness is $\min(96,\ 64-\lceil\log_2 1920\rceil) = \mathbf{53}$ **bits**. Moving the challenges to $\mathbb F_{p^2}$ (planned) lifts this above 100 bits. Details: [docs/STARK_PROTOCOL.md](docs/STARK_PROTOCOL.md).
+*Grinding.* Before the query positions are drawn the prover must find a nonce whose transcript hash has `grinding_bits` trailing zeros (default 8), adding that many bits to the query-phase bound at a cost of $2^{8}$ hashes for the prover and one for the verifier.
+
+*Field-size terms.* The DEEP-ALI check and the FRI commit phase add $\approx (dN + M)/|\mathbb F_{p^2}|$. For the Rescue statement ($d=7$, $N=128$, $M=1024$) this is $2^{-117}$, so the end-to-end conjectured soundness is
+$$\min\big(Q\log_2\rho^{-1} + \text{grinding},\ 128-\lceil\log_2(dN+M)\rceil\big) = \min(96 + 8,\ 117) = \mathbf{104}\ \textbf{bits}$$
+(v0.1, with base-field challenges, was capped at 53 bits). Details: [docs/STARK_PROTOCOL.md](docs/STARK_PROTOCOL.md).
+
+### 2.5 Proof encoding
+
+`StarkProof::to_bytes` / `from_bytes` use a versioned little-endian format (`"LSTK"`, version 2). The parser rejects non-canonical field elements ($\ge p$), impossible length prefixes (before allocating), wrong magic/version and trailing bytes, so every proof has exactly one encoding; together with the non-malleable batch Merkle verifier, any modified byte makes the proof invalid (fuzz-tested with random bit flips).
 
 ---
 
@@ -158,7 +179,7 @@ Measured on the development machine (Windows 11, x86-64 with AVX2/BMI2/AES-NI, R
 
 | Check | Result |
 |---|---|
-| Unit + integration + doc tests | **64 / 64 pass** (release and debug-with-overflow-checks) |
+| Unit + integration + doc tests | **72 / 72 pass** (release and debug-with-overflow-checks) |
 | `cargo clippy --all-targets -- -D warnings` | clean |
 | `no_std` build for `thumbv7em-none-eabihf` | clean |
 | ML-KEM-768 ACVP | 5 keyGen, 5 encaps, 10 decaps (5 implicit rejections), 20 key checks |
@@ -166,8 +187,9 @@ Measured on the development machine (Windows 11, x86-64 with AVX2/BMI2/AES-NI, R
 | NTT product vs. schoolbook negacyclic convolution | 1,000 random pairs for each $q$ |
 | dudect Welch $t$ — ML-KEM decaps valid vs. invalid | $\lvert t\rvert \approx 0.2$ (threshold 10) |
 | dudect Welch $t$ — `ct_eq` | $\lvert t\rvert \approx 0.04$; positive control (early-exit `==`) $\lvert t\rvert \approx 800$ |
-| STARK proof (Rescue preimage, ZK) | 66,048 bytes, prove ≈ 130 ms, **verify ≈ 20–30 ms** |
-| STARK soundness | tampered trace cell, digest, trace/comp/FRI openings, Merkle siblings, roots, OOD values, final value: all rejected |
+| STARK proof (Rescue preimage, ZK, 104-bit) | 74,913 bytes, prove ≈ 100 ms, **verify ≈ 15–30 ms** |
+| STARK proof (hash chain $H^{16}$, 128-row trace) | 88,401 bytes, prove ≈ 200 ms, verify ≈ 20 ms |
+| STARK soundness | tampered trace cell (preimage and chain), digest, chain length, trace/comp/FRI openings, Merkle siblings, roots, OOD values, final value, PoW nonce, 300 random bit flips of the encoding: all rejected |
 
 | Primitive | Time |
 |---|---|
@@ -182,12 +204,12 @@ Measured on the development machine (Windows 11, x86-64 with AVX2/BMI2/AES-NI, R
 ```text
 src/
   lib.rs            crate root (no_std + alloc), CryptoRng trait, Error
-  main.rs           CLI: --demo, --bench (OS RNG via BCryptGenRandom / /dev/urandom)
+  main.rs           CLI: --demo, --bench, prove, verify (OS RNG via BCryptGenRandom / /dev/urandom)
   ct/subtle.rs      Choice, ct_eq, ct_lt, ct_select, conditional_swap, Zeroize/Zeroizing
   hash/keccak.rs    Keccak-f[1600], SHA3-256/512, SHAKE128/256, ShakeDrbg
   hash/rescue_prime.rs
   lattice/ring_kyber.rs, ml_kem.rs, ring_dilithium.rs, ml_dsa.rs
-  stark/field.rs, poly.rs, merkle.rs, transcript.rs, air.rs, fri.rs, prover.rs
+  stark/field.rs, extension.rs, poly.rs, merkle.rs, transcript.rs, air.rs, fri.rs, prover.rs
 tests/
   test_constant_time.rs  test_ml_kem_768.rs  test_ml_dsa_65.rs  test_zk_stark.rs
   data/*.kat             NIST ACVP-Server vectors (subset)

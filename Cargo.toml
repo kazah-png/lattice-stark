@@ -1,6 +1,6 @@
 [package]
 name = "lattice-stark"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 rust-version = "1.75"
 description = "Zero-dependency, no_std post-quantum lattice cryptography (ML-KEM-768, ML-DSA-65) and a transparent zk-STARK prover over the Goldilocks field."

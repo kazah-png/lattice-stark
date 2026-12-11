@@ -2,7 +2,7 @@
 //! division by `(X - a)`, Lagrange interpolation and barycentric evaluation over
 //! multiplicative subgroups.
 
-use super::field::{batch_inverse, Fp};
+use super::field::{batch_inverse, FieldElement, Fp};
 use alloc::vec;
 use alloc::vec::Vec;
 
@@ -127,16 +127,16 @@ impl Polynomial {
     }
 }
 
-/// Horner evaluation of a coefficient slice.
-pub fn eval(coeffs: &[Fp], x: Fp) -> Fp {
-    coeffs.iter().rev().fold(Fp::ZERO, |acc, &c| acc * x + c)
+/// Horner evaluation of a base-field coefficient slice at a point of `F_p` or `F_{p²}`.
+pub fn eval<E: FieldElement>(coeffs: &[Fp], x: E) -> E {
+    coeffs.iter().rev().fold(E::ZERO, |acc, &c| acc * x + E::from(c))
 }
 
 /// Barycentric evaluation at `z` of the unique polynomial of degree `< n` taking
 /// `values[i]` at `g^i`, where `g` generates the subgroup `H` of order `n = values.len()`:
 ///
-/// `P(z) = (z^n - 1)/n · Σ_i values[i] · g^i / (z - g^i)`.
-pub fn barycentric_eval(values: &[Fp], g: Fp, z: Fp) -> Fp {
+/// `P(z) = (z^n - 1)/n · Σ_i values[i] · g^i / (z - g^i)`, for `z` in `F_p` or `F_{p²}`.
+pub fn barycentric_eval<E: FieldElement>(values: &[Fp], g: Fp, z: E) -> E {
     let n = values.len();
     let mut points = Vec::with_capacity(n);
     let mut x = Fp::ONE;
@@ -144,16 +144,16 @@ pub fn barycentric_eval(values: &[Fp], g: Fp, z: Fp) -> Fp {
         points.push(x);
         x *= g;
     }
-    if let Some(i) = points.iter().position(|&p| p == z) {
-        return values[i];
+    if let Some(i) = points.iter().position(|&p| E::from(p) == z) {
+        return E::from(values[i]);
     }
-    let diffs: Vec<Fp> = points.iter().map(|&p| z - p).collect();
+    let diffs: Vec<E> = points.iter().map(|&p| z - E::from(p)).collect();
     let inv = batch_inverse(&diffs);
-    let mut sum = Fp::ZERO;
+    let mut sum = E::ZERO;
     for i in 0..n {
-        sum += values[i] * points[i] * inv[i];
+        sum += inv[i].mul_base(values[i] * points[i]);
     }
-    (z.pow(n as u64) - Fp::ONE) * Fp::new(n as u64).inverse() * sum
+    (z.exp(n as u64) - E::ONE).mul_base(Fp::new(n as u64).inverse()) * sum
 }
 
 #[cfg(test)]

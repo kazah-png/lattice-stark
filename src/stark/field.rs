@@ -87,6 +87,16 @@ impl Fp {
         Fp(x)
     }
 
+    /// `Some(x)` iff `x < p` (used to reject non-canonical encodings).
+    #[inline]
+    pub const fn from_canonical_checked(x: u64) -> Option<Self> {
+        if x < P {
+            Some(Fp(x))
+        } else {
+            None
+        }
+    }
+
     /// Canonical representative.
     #[inline]
     pub const fn as_u64(self) -> u64 {
@@ -209,19 +219,73 @@ impl core::iter::Sum for Fp {
     }
 }
 
+/// Common interface of the base field [`Fp`] and its quadratic extension
+/// [`Fp2`](super::extension::Fp2), so AIR constraints can be evaluated both on the
+/// trace (base field) and at out-of-domain points (extension field).
+pub trait FieldElement:
+    Copy
+    + Default
+    + PartialEq
+    + Eq
+    + fmt::Debug
+    + Add<Output = Self>
+    + Sub<Output = Self>
+    + Mul<Output = Self>
+    + Neg<Output = Self>
+    + AddAssign
+    + SubAssign
+    + MulAssign
+    + From<Fp>
+{
+    /// Additive identity.
+    const ZERO: Self;
+    /// Multiplicative identity.
+    const ONE: Self;
+    /// Multiplicative inverse (`0 ↦ 0`).
+    fn inv(self) -> Self;
+    /// Multiply by a base-field scalar (cheaper than a full product).
+    fn mul_base(self, b: Fp) -> Self;
+    /// `self^e` (schedule depends only on the public exponent).
+    fn exp(self, mut e: u64) -> Self {
+        let mut base = self;
+        let mut acc = Self::ONE;
+        while e > 0 {
+            if e & 1 == 1 {
+                acc *= base;
+            }
+            base = base * base;
+            e >>= 1;
+        }
+        acc
+    }
+}
+
+impl FieldElement for Fp {
+    const ZERO: Self = Fp::ZERO;
+    const ONE: Self = Fp::ONE;
+    #[inline]
+    fn inv(self) -> Self {
+        self.inverse()
+    }
+    #[inline(always)]
+    fn mul_base(self, b: Fp) -> Self {
+        self * b
+    }
+}
+
 /// Montgomery batch inversion: one field inversion for the whole slice.
 ///
 /// Branch-free; every input must be non-zero (if any input is zero, every output is
 /// zero, which callers detect as a failure).
-pub fn batch_inverse(xs: &[Fp]) -> Vec<Fp> {
+pub fn batch_inverse<E: FieldElement>(xs: &[E]) -> Vec<E> {
     let mut prefix = Vec::with_capacity(xs.len());
-    let mut acc = Fp::ONE;
+    let mut acc = E::ONE;
     for &x in xs {
         prefix.push(acc);
         acc *= x;
     }
-    let mut inv = acc.inverse();
-    let mut out = alloc::vec![Fp::ZERO; xs.len()];
+    let mut inv = acc.inv();
+    let mut out = alloc::vec![E::ZERO; xs.len()];
     for i in (0..xs.len()).rev() {
         out[i] = prefix[i] * inv;
         inv *= xs[i];

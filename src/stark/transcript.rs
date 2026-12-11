@@ -7,10 +7,12 @@
 //! which is exactly the condition for the BCS transformation of the IOP.
 
 use crate::hash::rescue_prime::{Digest, RescuePrime};
+use crate::stark::extension::Fp2;
 use crate::stark::field::Fp;
 use alloc::vec::Vec;
 
 const CHALLENGE_TAG: u64 = 0x0043_4841_4c4c; // "CHALL"
+const POW_TAG: u64 = 0x0050_4f57; // "POW"
 
 /// A Fiat–Shamir transcript.
 #[derive(Clone, Debug)]
@@ -53,15 +55,63 @@ impl Transcript {
         }
     }
 
-    /// Draw a uniformly random field element.
-    pub fn challenge(&mut self) -> Fp {
+    fn squeeze(&mut self) -> Digest {
         self.flush();
         let mut buf = [Fp::ZERO; 6];
         buf[..4].copy_from_slice(&self.state);
         buf[4] = Fp::new(self.counter);
         buf[5] = Fp::new(CHALLENGE_TAG);
         self.counter += 1;
-        RescuePrime::hash_elements(&buf)[0]
+        RescuePrime::hash_elements(&buf)
+    }
+
+    /// Draw a uniformly random base-field element.
+    pub fn challenge(&mut self) -> Fp {
+        self.squeeze()[0]
+    }
+
+    /// Draw a uniformly random element of the extension field `F_{p²}`.
+    pub fn challenge_ext(&mut self) -> Fp2 {
+        let d = self.squeeze();
+        Fp2(d[0], d[1])
+    }
+
+    /// Draw `k` extension-field challenges.
+    pub fn challenges_ext(&mut self, k: usize) -> Vec<Fp2> {
+        (0..k).map(|_| self.challenge_ext()).collect()
+    }
+
+    /// Absorb extension-field elements.
+    pub fn absorb_ext(&mut self, xs: &[Fp2]) {
+        for x in xs {
+            self.pending.push(x.0);
+            self.pending.push(x.1);
+        }
+    }
+
+    /// Proof-of-work predicate: `H(state ‖ nonce ‖ tag)[0]` has at least `bits`
+    /// trailing zero bits. Does not modify the transcript (besides flushing).
+    pub fn check_pow(&mut self, nonce: u64, bits: u32) -> bool {
+        if bits == 0 {
+            return true;
+        }
+        self.flush();
+        let buf = [
+            self.state[0],
+            self.state[1],
+            self.state[2],
+            self.state[3],
+            Fp::new(nonce & 0xFFFF_FFFF),
+            Fp::new(nonce >> 32),
+            Fp::new(POW_TAG),
+        ];
+        RescuePrime::hash_elements(&buf)[0].as_u64().trailing_zeros() >= bits
+    }
+
+    /// Grinding: find the smallest nonce satisfying [`Transcript::check_pow`]
+    /// (expected `2^bits` hashes). Public computation, no secrets involved.
+    pub fn grind(&mut self, bits: u32) -> u64 {
+        (0u64..).find(|&n| self.check_pow(n, bits)).unwrap_or(0)
     }
 
     /// Draw `k` challenges.

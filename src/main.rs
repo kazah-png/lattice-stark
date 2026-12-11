@@ -153,9 +153,9 @@ fn demo() -> Result<(), lattice_stark::Error> {
         params.blowup, params.num_queries, params.zero_knowledge
     );
     println!(
-        "  soundness          FRI query phase ≈ {} bits (conjectured); end-to-end ≈ {} bits (64-bit field bound)",
-        params.conjectured_security_bits(),
-        stark::estimated_security_bits(&stark::RescuePreimageAir::new(digest), &params)
+        "  soundness          ≈ {} bits conjectured (Q·log₂ρ⁻¹ + {} grinding bits; challenges in F_p²)",
+        stark::estimated_security_bits(&stark::RescuePreimageAir::new(digest), &params),
+        params.grinding_bits
     );
     println!("  Prove              {:>12}   proof = {} bytes (no trusted setup)", ms(tp), proof.size_in_bytes());
     let t = Instant::now();
@@ -189,12 +189,138 @@ fn demo() -> Result<(), lattice_stark::Error> {
         }
     );
 
+    let bytes = proof.to_bytes();
+    let reparsed = stark::StarkProof::from_bytes(&bytes).map_err(lattice_stark::Error::Verification)?;
+    println!(
+        "  serialization      {} bytes, canonical round-trip: {}",
+        bytes.len(),
+        if reparsed == proof && reparsed.to_bytes() == bytes { "\x1b[32mOK\x1b[0m" } else { "\x1b[31mFAIL\x1b[0m" }
+    );
+
+    // ------------------------------------------------------------------ hash chain
+    section("4. zk-STARK: secret hash chain  H¹⁶(w) = y");
+    let k = 16;
+    let t = Instant::now();
+    let (chain_digest, chain_proof) = stark::prove_hash_chain(&w, k, &params, &seed)?;
+    let tp = t.elapsed();
+    println!("  trace              {} rows × 12 columns ({k} chained permutations)", 8 * k);
+    println!("  Prove              {:>12}   proof = {} bytes", ms(tp), chain_proof.size_in_bytes());
+    let t = Instant::now();
+    let chain_ok = stark::verify_hash_chain(k, &chain_digest, &chain_proof, &params).is_ok();
+    println!(
+        "  Verify             {:>12}   → {}",
+        ms(t.elapsed()),
+        if chain_ok { "\x1b[32mACCEPT\x1b[0m" } else { "\x1b[31mREJECT\x1b[0m" }
+    );
+
     section("summary");
     println!(
-        "  ML-KEM-768 agreement: {agree}   ML-DSA-65 valid: {ok}   STARK verified: {}",
+        "  ML-KEM-768 agreement: {agree}   ML-DSA-65 valid: {ok}   STARK preimage: {}   STARK hash chain: {chain_ok}",
         stark::verify_rescue_preimage(&digest, &proof, &params).is_ok()
     );
     Ok(())
+}
+
+// ------------------------------------------------------------------ file commands
+
+fn parse_hex32(s: &str) -> Result<[u8; 32], String> {
+    let s = s.trim().trim_start_matches("0x");
+    if s.len() != 64 {
+        return Err(format!("expected 64 hex characters, got {}", s.len()));
+    }
+    let mut out = [0u8; 32];
+    for i in 0..32 {
+        out[i] = u8::from_str_radix(&s[2 * i..2 * i + 2], 16).map_err(|e| format!("bad hex: {e}"))?;
+    }
+    Ok(out)
+}
+
+/// 32 bytes → 4 field elements (little-endian u64 limbs, reduced mod p).
+fn bytes_to_elems(b: &[u8; 32]) -> [Fp; 4] {
+    let mut w = [Fp::ZERO; 4];
+    for (i, c) in b.chunks(8).enumerate() {
+        w[i] = Fp::new(u64::from_le_bytes(c.try_into().unwrap_or([0; 8])));
+    }
+    w
+}
+
+fn digest_hex(d: &lattice_stark::hash::Digest) -> String {
+    d.iter().map(|x| hex(&x.as_u64().to_le_bytes())).collect()
+}
+
+fn parse_digest(s: &str) -> Result<lattice_stark::hash::Digest, String> {
+    let b = parse_hex32(s)?;
+    let mut d = [Fp::ZERO; 4];
+    for (i, c) in b.chunks(8).enumerate() {
+        let v = u64::from_le_bytes(c.try_into().unwrap_or([0; 8]));
+        d[i] = Fp::from_canonical_checked(v).ok_or("digest limb is not a canonical field element")?;
+    }
+    Ok(d)
+}
+
+/// Parse `[--chain K]` from the remaining arguments (default 1 = plain preimage).
+fn parse_chain(args: &[String]) -> Result<usize, String> {
+    match args {
+        [] => Ok(1),
+        [flag, k] if flag == "--chain" => {
+            let k: usize = k.parse().map_err(|_| "--chain expects an integer".to_string())?;
+            if k.is_power_of_two() && k <= 1024 {
+                Ok(k)
+            } else {
+                Err("--chain must be a power of two ≤ 1024".into())
+            }
+        }
+        _ => Err("unexpected arguments".into()),
+    }
+}
+
+fn cmd_prove(args: &[String]) -> Result<(), String> {
+    let [secret, out, rest @ ..] = args else {
+        return Err("usage: prove <secret: 64 hex chars> <proof-file> [--chain K]".into());
+    };
+    let k = parse_chain(rest)?;
+    let w = bytes_to_elems(&parse_hex32(secret)?);
+    let params = StarkParams::default();
+    let mut seed = [0u8; 32];
+    OsRng.fill_bytes(&mut seed);
+    let t = Instant::now();
+    let (digest, proof) = if k == 1 {
+        stark::prove_rescue_preimage(&w, &params, &seed)
+    } else {
+        stark::prove_hash_chain(&w, k, &params, &seed)
+    }
+    .map_err(|e| e.to_string())?;
+    let bytes = proof.to_bytes();
+    std::fs::write(out, &bytes).map_err(|e| format!("cannot write {out}: {e}"))?;
+    println!("statement : H^{k}(w) = digest");
+    println!("digest    : {}", digest_hex(&digest));
+    println!("proof     : {out} ({} bytes, {})", bytes.len(), ms(t.elapsed()));
+    Ok(())
+}
+
+fn cmd_verify(args: &[String]) -> Result<(), String> {
+    let [digest, file, rest @ ..] = args else {
+        return Err("usage: verify <digest: 64 hex chars> <proof-file> [--chain K]".into());
+    };
+    let k = parse_chain(rest)?;
+    let digest = parse_digest(digest)?;
+    let bytes = std::fs::read(file).map_err(|e| format!("cannot read {file}: {e}"))?;
+    let params = StarkParams::default();
+    let t = Instant::now();
+    let res = stark::StarkProof::from_bytes(&bytes).and_then(|p| {
+        if k == 1 {
+            stark::verify_rescue_preimage(&digest, &p, &params)
+        } else {
+            stark::verify_hash_chain(k, &digest, &p, &params)
+        }
+    });
+    match res {
+        Ok(()) => {
+            println!("\x1b[32mACCEPT\x1b[0m  H^{k}(w) = {} ({})", digest_hex(&digest), ms(t.elapsed()));
+            Ok(())
+        }
+        Err(e) => Err(format!("REJECT: {e:?}")),
+    }
 }
 
 fn bench<F: FnMut()>(name: &str, iters: u32, mut f: F) {
@@ -247,25 +373,39 @@ fn run_bench() {
     bench("STARK verify (Rescue preimage)", 50, || {
         stark::verify_rescue_preimage(&digest, &proof, &params).unwrap();
     });
+    let (cd, cp) = stark::prove_hash_chain(&a, 16, &params, &[9; 32]).unwrap();
+    bench("STARK prove (hash chain, k = 16)", 3, || {
+        let _ = stark::prove_hash_chain(&a, 16, &params, &[9; 32]);
+    });
+    bench("STARK verify (hash chain, k = 16)", 20, || {
+        stark::verify_hash_chain(16, &cd, &cp, &params).unwrap();
+    });
 }
 
 fn usage() {
     println!(
-        "LATTICE-STARK v{}\n\nUSAGE:\n  lattice-stark --demo    run the PQC handshake + signature + ZK proof demo\n  lattice-stark --bench   run micro-benchmarks\n  lattice-stark --help    show this message",
+        "LATTICE-STARK v{}\n\nUSAGE:\n  lattice-stark --demo                                   PQC handshake + signature + ZK proofs\n  lattice-stark --bench                                  micro-benchmarks\n  lattice-stark prove  <secret-hex64> <file> [--chain K] prove H^K(w) = digest (K = 1: preimage)\n  lattice-stark verify <digest-hex64> <file> [--chain K] verify a proof file\n  lattice-stark --help                                   show this message",
         lattice_stark::VERSION
     );
 }
 
 fn main() {
-    let arg = std::env::args().nth(1).unwrap_or_default();
-    match arg.as_str() {
-        "--demo" | "demo" => {
-            if let Err(e) = demo() {
-                eprintln!("demo failed: {e}");
-                std::process::exit(1);
-            }
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let result = match args.first().map(String::as_str).unwrap_or_default() {
+        "--demo" | "demo" => demo().map_err(|e| format!("demo failed: {e}")),
+        "--bench" | "bench" => {
+            run_bench();
+            Ok(())
         }
-        "--bench" | "bench" => run_bench(),
-        _ => usage(),
+        "prove" => cmd_prove(&args[1..]),
+        "verify" => cmd_verify(&args[1..]),
+        _ => {
+            usage();
+            Ok(())
+        }
+    };
+    if let Err(e) = result {
+        eprintln!("{e}");
+        std::process::exit(1);
     }
 }

@@ -21,7 +21,7 @@
 //! Note: the parameter *shape* matches RPO, but the constants are this crate's own,
 //! so digests are not interchangeable with other RPO implementations.
 
-use crate::stark::field::{reduce128, Fp};
+use crate::stark::field::{reduce128, FieldElement, Fp};
 
 /// State width `m`.
 pub const STATE_WIDTH: usize = 12;
@@ -643,6 +643,37 @@ pub fn mds_mul(x: &[Fp; STATE_WIDTH]) -> [Fp; STATE_WIDTH] {
 #[inline]
 pub fn mds_inv_mul(x: &[Fp; STATE_WIDTH]) -> [Fp; STATE_WIDTH] {
     mat_mul(&MDS_INV, x)
+}
+
+/// `x^7` over any field implementing [`FieldElement`] (used by the AIR at
+/// out-of-domain points in `F_{p²}`).
+#[inline(always)]
+pub fn sbox_generic<E: FieldElement>(x: E) -> E {
+    let x2 = x * x;
+    let x4 = x2 * x2;
+    x4 * x2 * x
+}
+
+/// `M · x` over any [`FieldElement`].
+pub fn mds_mul_generic<E: FieldElement>(x: &[E; STATE_WIDTH]) -> [E; STATE_WIDTH] {
+    mat_mul_generic(&MDS, x)
+}
+
+/// `M^{-1} · x` over any [`FieldElement`].
+pub fn mds_inv_mul_generic<E: FieldElement>(x: &[E; STATE_WIDTH]) -> [E; STATE_WIDTH] {
+    mat_mul_generic(&MDS_INV, x)
+}
+
+fn mat_mul_generic<E: FieldElement>(m: &[[u64; STATE_WIDTH]; STATE_WIDTH], x: &[E; STATE_WIDTH]) -> [E; STATE_WIDTH] {
+    let mut out = [E::ZERO; STATE_WIDTH];
+    for i in 0..STATE_WIDTH {
+        let mut acc = E::ZERO;
+        for j in 0..STATE_WIDTH {
+            acc += x[j].mul_base(Fp::from_canonical(m[i][j]));
+        }
+        out[i] = acc;
+    }
+    out
 }
 
 /// `2^128 mod p = p - 2^32` (since `2^64 ≡ 2^32 - 1` and `(2^32 - 1)^2 ≡ -2^32`).
