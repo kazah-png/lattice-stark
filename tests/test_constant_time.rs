@@ -107,8 +107,8 @@ fn montgomery_ntt_roundtrips_are_exact() {
         t.reduce();
         t.invntt_tomont();
         let mont = (1i64 << 16) % rk::Q as i64;
-        for i in 0..rk::N {
-            assert_eq!(t.canonical()[i] as i64, (a.coeffs[i] as i64 * mont).rem_euclid(rk::Q as i64));
+        for (&got, &orig) in t.canonical().iter().zip(a.coeffs.iter()) {
+            assert_eq!(got as i64, (orig as i64 * mont).rem_euclid(rk::Q as i64));
         }
         // Dilithium: invntt_tomont(ntt(a)) = a · 2^32 mod q.
         let mut b = rd::Poly::zero();
@@ -120,8 +120,8 @@ fn montgomery_ntt_roundtrips_are_exact() {
         u.reduce();
         u.invntt_tomont();
         let mont = (1i64 << 32) % rd::Q as i64;
-        for i in 0..rd::N {
-            assert_eq!(rd::freeze(u.coeffs[i]) as i64, (b.coeffs[i] as i64 * mont).rem_euclid(rd::Q as i64));
+        for (&got, &orig) in u.coeffs.iter().zip(b.coeffs.iter()) {
+            assert_eq!(rd::freeze(got) as i64, (orig as i64 * mont).rem_euclid(rd::Q as i64));
         }
     }
     // Montgomery reduction identities on random products.
