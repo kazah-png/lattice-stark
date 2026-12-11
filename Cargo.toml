@@ -1,0 +1,34 @@
+[package]
+name = "lattice-stark"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.75"
+description = "Zero-dependency, no_std post-quantum lattice cryptography (ML-KEM-768, ML-DSA-65) and a transparent zk-STARK prover over the Goldilocks field."
+license = "MIT"
+repository = "https://github.com/kazah-png/lattice-stark"
+readme = "README.md"
+keywords = ["post-quantum", "ml-kem", "ml-dsa", "stark", "zero-knowledge"]
+categories = ["cryptography", "no-std"]
+publish = false
+
+[lib]
+name = "lattice_stark"
+path = "src/lib.rs"
+
+[[bin]]
+name = "lattice-stark"
+path = "src/main.rs"
+
+# No dependencies: every primitive (Keccak, NTTs, field arithmetic, Merkle, FRI) is
+# implemented from scratch in this crate.
+[dependencies]
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+debug = false
+panic = "unwind"
+
+[profile.test]
+opt-level = 1

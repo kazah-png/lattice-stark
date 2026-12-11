@@ -1,0 +1,195 @@
+# LATTICE-STARK
+
+**Post-quantum Module-LWE cryptography (ML-KEM-768, ML-DSA-65) and a transparent zk-STARK prover, written from scratch in `#![no_std]` Rust with zero dependencies.**
+
+[![CI](https://github.com/kazah-png/lattice-stark/actions/workflows/ci.yml/badge.svg)](https://github.com/kazah-png/lattice-stark/actions/workflows/ci.yml)
+![no_std](https://img.shields.io/badge/no__std-alloc-blue)
+![deps](https://img.shields.io/badge/dependencies-0-brightgreen)
+![license](https://img.shields.io/badge/license-MIT-lightgrey)
+
+| Component | Standard / construction | Status |
+|---|---|---|
+| Keccak-f[1600], SHA3-256/512, SHAKE128/256 | FIPS 202 | ✅ FIPS 202 test vectors |
+| **ML-KEM-768** | FIPS 203 | ✅ **NIST ACVP KATs**: keyGen, encaps, decaps (incl. implicit rejection), ek/dk checks |
+| **ML-DSA-65** | FIPS 204 | ✅ **NIST ACVP KATs**: keyGen, sigGen (deterministic + hedged, internal + external), sigVer |
+| Goldilocks field + radix-2 FFT | $p = 2^{64}-2^{32}+1$ | ✅ checked against `u128` reference |
+| Rescue-Prime sponge | $m=12$, $\alpha=7$, Cauchy MDS, 7 rounds | ✅ cross-checked with an independent Python model |
+| zk-STARK (AIR + DEEP-ALI + FRI) | transparent, Fiat–Shamir | ✅ completeness, soundness and ZK tests |
+
+> ⚠️ **Research / educational code. Not audited.** Read [SECURITY.md](SECURITY.md) before using it for anything that matters.
+
+---
+
+## Quick start
+
+```bash
+cargo build --release
+cargo test --release                      # 27 unit + 36 integration + 1 doc test
+cargo clippy --all-targets -- -D warnings
+cargo run --release -- --demo             # PQ handshake + signature + ZK proof
+cargo run --release -- --bench            # micro-benchmarks
+```
+
+```rust
+use lattice_stark::hash::ShakeDrbg;
+use lattice_stark::lattice::{ml_dsa, ml_kem};
+use lattice_stark::stark::{self, Fp, StarkParams};
+
+let mut rng = ShakeDrbg::from_seed(&[7u8; 32]); // use an OS-seeded RNG in production
+
+// ML-KEM-768
+let (ek, dk) = ml_kem::keygen(&mut rng);
+let (ss_bob, ct) = ml_kem::encaps(&ek, &mut rng).unwrap();
+assert_eq!(ml_kem::decaps(&dk, &ct).as_bytes(), ss_bob.as_bytes());
+
+// ML-DSA-65
+let (pk, sk) = ml_dsa::keygen(&mut rng);
+let sig = ml_dsa::sign(&sk, b"msg", b"ctx", &mut rng).unwrap();
+assert!(ml_dsa::verify(&pk, b"msg", b"ctx", &sig));
+
+// zk-STARK: prove knowledge of w with RescuePrime(w) = digest, without revealing w
+let w = [Fp::new(1), Fp::new(2), Fp::new(3), Fp::new(4)];
+let params = StarkParams::default(); // blowup 8, 32 queries, zero-knowledge on
+let (digest, proof) = stark::prove_rescue_preimage(&w, &params, &[42u8; 32]).unwrap();
+stark::verify_rescue_preimage(&digest, &proof, &params).unwrap();
+```
+
+---
+
+## 1. Lattice cryptography
+
+### 1.1 Rings and the NTT
+
+Both schemes work in the power-of-two cyclotomic ring
+
+$$R_q = \mathbb{Z}_q[X]/(X^{256}+1), \qquad q_{\text{KEM}} = 3329,\quad q_{\text{DSA}} = 8380417 = 2^{23}-2^{13}+1 .$$
+
+Because $X^{256}+1 = \Phi_{512}(X)$, a primitive $512$-th root $\zeta$ (if one exists in $\mathbb{Z}_q$) factors it as $\prod_{i}(X-\zeta^{2\,\mathrm{brv}(i)+1})$ and the Chinese Remainder Theorem makes multiplication pointwise.
+
+* **ML-DSA**: $512 \mid q-1$, $\zeta = 1753$ — a *complete* 8-layer NTT,
+  $\hat a_i = a(\zeta^{2\,\mathrm{brv}_8(i)+1})$.
+* **ML-KEM**: only $256 \mid q-1$, $\zeta = 17$ is a primitive $256$-th root — a 7-layer *incomplete* NTT into 128 quadratic factors
+  $$X^{256}+1 = \prod_{i=0}^{127}\left(X^2 - \zeta^{2\,\mathrm{brv}_7(i)+1}\right),$$
+  and NTT-domain products are 128 "base multiplications" in $\mathbb{Z}_q[X]/(X^2-\gamma_i)$:
+  $(a_0+a_1X)(b_0+b_1X) = (a_0b_0 + \gamma_i a_1b_1) + (a_0b_1+a_1b_0)X$.
+
+Butterflies: Cooley–Tukey forward $(a,b)\mapsto(a+\zeta b,\ a-\zeta b)$, Gentleman–Sande inverse $(a,b)\mapsto(a+b,\ (a-b)\zeta^{-1})$. All twiddles are stored in Montgomery form and generated at compile time by `const fn`.
+
+**Modular reduction without division**
+
+* Montgomery: $\mathrm{REDC}(a) = (a - (a\,q^{-1} \bmod R)\,q)/R \equiv aR^{-1}$, with $R = 2^{16}$ (KEM) or $2^{32}$ (DSA).
+* Barrett (KEM): $a - \lfloor (v a + 2^{25})/2^{26} \rfloor q$, $v = \lfloor (2^{26} + \lfloor q/2 \rfloor)/q \rfloor = 20159$.
+* $\mathrm{Compress}_d(x) = \lceil (2^d/q)\,x \rfloor \bmod 2^d$ uses $\lfloor n\cdot\lceil 2^{35}/q\rceil / 2^{35}\rfloor = \lfloor n/q \rfloor$ for $n<2^{23}$ — exhaustively tested for every $x<q$, $d\le 11$.
+
+### 1.2 ML-KEM-768 (FIPS 203)
+
+$k=3$, $\eta_1=\eta_2=2$, $(d_u,d_v)=(10,4)$. With $\hat{\mathbf A} \in R_q^{3\times3}$ expanded from $\rho$ by SHAKE128 rejection sampling:
+
+$$\mathbf t = \mathbf A\mathbf s + \mathbf e, \qquad \mathbf u = \mathbf A^{\!\top}\mathbf y + \mathbf e_1, \qquad v = \mathbf t^{\!\top}\mathbf y + e_2 + \left\lceil q/2 \right\rfloor m,$$
+
+and decryption recovers $m$ from $v - \mathbf s^{\!\top}\mathbf u = \lceil q/2\rfloor m + \underbrace{\mathbf e^{\!\top}\mathbf y - \mathbf s^{\!\top}\mathbf e_1 + e_2 + \text{compression noise}}_{\text{small}}$.
+The Fujisaki–Okamoto transform re-encrypts in `Decaps` and returns $K'$ if $c = c'$ and $\bar K = J(z\Vert c)$ otherwise — the choice is a **masked byte select** after a **constant-time comparison** (`ct_eq` + `conditional_assign`), never a branch.
+
+### 1.3 ML-DSA-65 (FIPS 204)
+
+$(k,\ell)=(6,5)$, $\eta=4$, $\tau=49$, $\beta=\tau\eta=196$, $\gamma_1=2^{19}$, $\gamma_2=(q-1)/32$, $\omega=55$. Fiat–Shamir with aborts:
+
+$$\mathbf w = \mathbf A\mathbf y,\quad \tilde c = H(\mu \Vert \mathrm{HighBits}(\mathbf w)),\quad \mathbf z = \mathbf y + c\,\mathbf s_1,$$
+
+rejecting unless $\Vert\mathbf z\Vert_\infty < \gamma_1-\beta$, $\Vert\mathrm{LowBits}(\mathbf w - c\mathbf s_2)\Vert_\infty < \gamma_2-\beta$, $\Vert c\mathbf t_0\Vert_\infty < \gamma_2$ and the hint weight is $\le\omega$. Verification recomputes $\mathrm{UseHint}(\mathbf h, \mathbf A\mathbf z - c\mathbf t_1 2^{d})$. `Decompose`, `MakeHint`, `UseHint` and the $\ell_\infty$ checks are branch-free; the norm check never exits early (stronger than the reference code).
+
+Hardness: key recovery is Module-LWE, forgery is Module-SIS / SelfTargetMSIS — see [docs/LATTICE_MATH.md](docs/LATTICE_MATH.md).
+
+---
+
+## 2. The zk-STARK
+
+### 2.1 Field and hash
+
+Goldilocks $p = 2^{64}-2^{32}+1$, $p-1 = 2^{32}(2^{32}-1)$ (two-adicity 32, generator 7). A 128-bit product $x = x_0 + 2^{64}(x_1 + 2^{32}x_2)$ reduces with
+$$2^{64} \equiv 2^{32}-1,\qquad 2^{96}\equiv -1 \pmod p \;\Longrightarrow\; x \equiv x_0 - x_2 + (2^{32}-1)\,x_1 .$$
+
+**Rescue-Prime** ($m = 12$, capacity 4, rate 8, $N=7$ rounds, $\alpha = 7$, $\alpha^{-1} = 10540996611094048183$): each round is
+$$\mathbf s \leftarrow M\,\mathbf s^{\alpha} + \mathbf c_{2r},\qquad \mathbf s \leftarrow M\,\mathbf s^{1/\alpha} + \mathbf c_{2r+1},$$
+with the Cauchy MDS matrix $M_{ij} = (x_i - y_j)^{-1}$, $x_i = i$, $y_j = 12+j$ (every square sub-matrix of a Cauchy matrix is invertible ⇒ MDS) and SHAKE256-derived constants. The matrix product uses *lazy reduction* (12 raw 128-bit products summed with carry counting, $2^{128}\equiv p-2^{32}$), which made hashing ~2.7× faster.
+
+### 2.2 AIR for "I know a Rescue-Prime preimage"
+
+Trace: 8 rows × 12 columns, row $r$ = sponge state before round $r$. The inverse S-box is checked *backwards*, so each round is one degree-7 constraint per lane:
+$$P_i(\mathbf s, \mathbf s') = \Big(\big(M^{-1}\mathbf s' - M^{-1}\mathbf c_{2r+1}\big)_i\Big)^{7} - \big(M\,\mathbf s^{7} + \mathbf c_{2r}\big)_i = 0 .$$
+Boundary constraints fix the length tag and padding lanes of row 0 and the digest lanes of row 7; the 4 preimage lanes are free (secret).
+
+### 2.3 DEEP-ALI composition
+
+Let $H=\langle g\rangle$, $|H| = n$, and $D = s\cdot\langle\omega\rangle$, $|D| = M = \rho^{-1}N$. With transcript challenges $\alpha_k,\beta_b$:
+$$C(X) = \sum_k \alpha_k\, P_k\big(\tilde t(X), \tilde t(gX)\big)\,\frac{X-g^{n-1}}{X^n-1} \;+\; \sum_b \beta_b\,\frac{\tilde t_{c_b}(X) - v_b}{X - g^{r_b}},$$
+which is a polynomial of degree $< dN$ **iff** every constraint holds. It is committed as $C(X) = \sum_{i<d} X^{iN} H_i(X)$, checked at an out-of-domain point $z$, and the DEEP polynomial
+$$f(X) = \sum_j \gamma_j\frac{\tilde t_j(X) - \tilde t_j(z)}{X - z} + \gamma'_j\frac{\tilde t_j(X) - \tilde t_j(gz)}{X - gz} + \sum_i \gamma''_i\frac{H_i(X) - H_i(z)}{X - z} + \gamma_R R(X)$$
+must have degree $< N$, which FRI proves.
+
+**Zero knowledge.** $\tilde t_j = t_j + Z_H\cdot r_j$ with $Z_H = X^n - 1$ and random $r_j$ of degree $\ge 2Q+2$, so the $2Q$ opened LDE values plus the 2 OOD values of every column are uniformly random; the random mask $R$ (degree $<N$) hides the FRI codeword.
+
+### 2.4 FRI and its soundness
+
+Split $f = f_E(X^2) + X f_O(X^2)$ and fold with $\beta_i$:
+$$f^{(i+1)}(x^2) = f_E(x^2) + \beta_i f_O(x^2) = \frac{f(x)+f(-x)}{2} + \beta_i\frac{f(x)-f(-x)}{2x}.$$
+Equivalently $(x, f(x))$, $(-x, f(-x))$ and $(\beta_i, f^{(i+1)}(x^2))$ are **collinear** — the verifier's check. After $\log_2 N$ folds a degree-$<N$ polynomial is a constant.
+
+*Soundness of the query phase.* If $f$ is $\delta$-far from $\mathrm{RS}[\mathbb F, D, \rho]$, each query catches the prover with probability $\approx\delta$, so
+
+$$\varepsilon_{\text{query}} \le (1-\delta)^Q .$$
+
+* Proven (BCIKS20, Johnson regime): $\delta \to 1-\sqrt\rho$, i.e. $\varepsilon \lesssim \rho^{Q/2}$ → with $\rho = 1/8$, $Q = 32$: $2^{-48}$.
+* Conjectured (ethSTARK, "up to capacity"): $\delta \to 1-\rho$, i.e. $\varepsilon \approx \rho^{Q}$ → $2^{-96}$.
+
+The tests measure exactly this: for a random (far) codeword a single query is rejected 224/256 times, matching $1-\rho = 7/8$.
+
+*Field-size terms.* The DEEP-ALI check and the FRI commit phase add $\approx (dN + M)/|\mathbb F|$. All challenges here come from the 64-bit **base** field, so for the Rescue statement ($d=7$, $N=128$, $M=1024$) the end-to-end conjectured soundness is $\min(96,\ 64-\lceil\log_2 1920\rceil) = \mathbf{53}$ **bits**. Moving the challenges to $\mathbb F_{p^2}$ (planned) lifts this above 100 bits. Details: [docs/STARK_PROTOCOL.md](docs/STARK_PROTOCOL.md).
+
+---
+
+## 3. Verification results
+
+Measured on the development machine (Windows 11, x86-64 with AVX2/BMI2/AES-NI, Rust 1.98.1, `--release`):
+
+| Check | Result |
+|---|---|
+| Unit + integration + doc tests | **64 / 64 pass** (release and debug-with-overflow-checks) |
+| `cargo clippy --all-targets -- -D warnings` | clean |
+| `no_std` build for `thumbv7em-none-eabihf` | clean |
+| ML-KEM-768 ACVP | 5 keyGen, 5 encaps, 10 decaps (5 implicit rejections), 20 key checks |
+| ML-DSA-65 ACVP | 5 keyGen, 12 sigGen (det/hedged × internal/external), 7 sigVer |
+| NTT product vs. schoolbook negacyclic convolution | 1,000 random pairs for each $q$ |
+| dudect Welch $t$ — ML-KEM decaps valid vs. invalid | $\lvert t\rvert \approx 0.2$ (threshold 10) |
+| dudect Welch $t$ — `ct_eq` | $\lvert t\rvert \approx 0.04$; positive control (early-exit `==`) $\lvert t\rvert \approx 800$ |
+| STARK proof (Rescue preimage, ZK) | 66,048 bytes, prove ≈ 130 ms, **verify ≈ 20–30 ms** |
+| STARK soundness | tampered trace cell, digest, trace/comp/FRI openings, Merkle siblings, roots, OOD values, final value: all rejected |
+
+| Primitive | Time |
+|---|---|
+| ML-KEM-768 keygen / encaps / decaps | ≈ 40–55 / 35–55 / 55–70 µs |
+| ML-DSA-65 keygen / sign / verify | ≈ 140–210 / 560–1250 / 150–210 µs |
+| Rescue-Prime 2-to-1 hash | ≈ 13–19 µs |
+
+---
+
+## 4. Repository layout
+
+```text
+src/
+  lib.rs            crate root (no_std + alloc), CryptoRng trait, Error
+  main.rs           CLI: --demo, --bench (OS RNG via BCryptGenRandom / /dev/urandom)
+  ct/subtle.rs      Choice, ct_eq, ct_lt, ct_select, conditional_swap, Zeroize/Zeroizing
+  hash/keccak.rs    Keccak-f[1600], SHA3-256/512, SHAKE128/256, ShakeDrbg
+  hash/rescue_prime.rs
+  lattice/ring_kyber.rs, ml_kem.rs, ring_dilithium.rs, ml_dsa.rs
+  stark/field.rs, poly.rs, merkle.rs, transcript.rs, air.rs, fri.rs, prover.rs
+tests/
+  test_constant_time.rs  test_ml_kem_768.rs  test_ml_dsa_65.rs  test_zk_stark.rs
+  data/*.kat             NIST ACVP-Server vectors (subset)
+docs/LATTICE_MATH.md, docs/STARK_PROTOCOL.md
+```
+
+## License
+
+MIT — see [LICENSE](LICENSE). Test vectors in `tests/data/` are from the public-domain NIST [ACVP-Server](https://github.com/usnistgov/ACVP-Server) repository.
