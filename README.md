@@ -1,4 +1,8 @@
-# LATTICE-STARK
+<p align="center">
+  <img src="assets/logo.svg" width="96" height="96" alt="LATTICE-STARK logo">
+</p>
+
+<h1 align="center">LATTICE-STARK</h1>
 
 **Post-quantum Module-LWE cryptography (ML-KEM-768, ML-DSA-65) and a transparent zk-STARK prover, written from scratch in `#![no_std]` Rust with zero dependencies.**
 
