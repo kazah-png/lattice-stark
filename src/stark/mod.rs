@@ -8,12 +8,14 @@
 //! * [`transcript`] — Fiat–Shamir sponge transcript with proof-of-work grinding.
 //! * [`air`] — AIR trait; Rescue-Prime preimage, Rescue-Prime hash-chain and Fibonacci AIRs.
 //! * [`fri`] — FRI commit/query phases over `F_{p²}`.
+//! * [`membership`] — anonymous Merkle-group membership with nullifiers (Semaphore-style).
 //! * [`prover`] — DEEP-ALI prover and verifier, canonical proof serialization.
 
 pub mod air;
 pub mod extension;
 pub mod field;
 pub mod fri;
+pub mod membership;
 pub mod merkle;
 pub mod poly;
 pub mod prover;
@@ -22,6 +24,10 @@ pub mod transcript;
 pub use air::{Air, BoundaryConstraint, FibonacciAir, HashChainAir, RescuePreimageAir, Trace};
 pub use extension::Fp2;
 pub use field::{FieldElement, Fp};
+pub use membership::{
+    identity_commitment, message_digest, nullifier, prove_membership, topic_digest, verify_membership, MembershipAir,
+    MembershipStatement, MembershipWitness,
+};
 pub use prover::{
     estimated_security_bits, prove, prove_hash_chain, prove_rescue_preimage, prove_unchecked, verify,
     verify_hash_chain, verify_rescue_preimage, QueryProof, StarkParams, StarkProof,

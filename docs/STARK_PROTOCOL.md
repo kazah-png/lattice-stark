@@ -53,6 +53,34 @@ $[4,0,0,0 \mid \mathbf s_{4..8} \mid 1,0,0,0]$ (length tag, previous digest, pad
 Counting periodic columns as degree-1 variables (valid because $\deg \pi \le n-1 \le N-1$),
 the total degree is 8.
 
+**Anonymous group membership** (`stark/membership.rs`). Public $(d, \mathsf{root}, \tau, \nu, \mu)$;
+witness $(w, i, \pi)$ with $\pi$ the authentication path of leaf $H(w)$ at index $i$. The trace has
+17 columns — Rescue state $\mathbf s$ (12), auxiliary $\mathbf a$ (4) and path bit $b$ (1) — and
+$n = 2^{\lceil\log_2 8(d+2)\rceil}$ rows of 8-row permutation blocks:
+
+| block | input state | output lanes 4..8 |
+|---|---|---|
+| 0 | $[0,1,0,0 \mid w \mid \tau]$ | $\nu = \mathsf{merge}(w,\tau)$ (boundary, row 7) |
+| 1 | $[4,0,0,0 \mid w \mid 1,0,0,0]$ | leaf $H(w)$ |
+| $2 \le j \le d+1$ | $[0,1,0,0 \mid \ell_j \mid r_j]$ | level-$(j-1)$ node; block $d+1$ = root (boundary) |
+
+with $(\ell_j, r_j) = (c + b(\mathbf a - c),\ \mathbf a + b(c - \mathbf a))$, $c$ the previous block's digest and
+$(\mathbf a, b)$ = (sibling, bit) stored on the previous block's last ("link") row. Five public
+selector columns $s_{\text{round}}, s_{\text{first}}, s_{b_0}, s_{\text{link}_0}, s_{\text{link}_m}$ give 21 constraints:
+
+$$\begin{aligned}
+\mathrm{out}_{\ell<12} &= s_{\text{round}} P_\ell + s_{\text{link}_0}\big(\mathbf s'_\ell - [4,0,0,0\mid\mathbf a\mid 1,0,0,0]_\ell\big) + s_{\text{link}_m}\big(\mathbf s'_\ell - [0,1,0,0\mid \ell\mid r]_\ell\big),\\
+\mathrm{out}_{12+k} &= s_{\text{first}}\,(\mathbf a_k - \mathbf s_{4+k}), \qquad \mathrm{out}_{16+k} = s_{b_0}\,(\mathbf a'_k - \mathbf a_k), \qquad \mathrm{out}_{20} = s_{\text{link}_m}\, b(b-1).
+\end{aligned}$$
+
+$s_{\text{first}}$ (row 0) and $s_{b_0}$ (rows 0..6) pin $\mathbf a = w$ through block 0, so the leaf block
+hashes the *same* $w$ as the nullifier. Booleanity matters: with $b = 2$ the merge inputs become
+$(2\mathbf a - c, 2c - \mathbf a)$, which would let a prover reach roots that are not Merkle roots
+(tested in `non_boolean_bit_is_rejected`). Total degree 8; padding rows have all selectors 0 and
+are unconstrained. The message digest $\mu$ only enters the transcript (public inputs), which
+makes the proof a signature of knowledge on $\mu$ (simulation-extractability is heuristic under
+Fiat–Shamir in the ROM).
+
 ## 3. Protocol (interactive view; made non-interactive by Fiat–Shamir)
 
 1. **P**: interpolate each column, randomise $\tilde t_j = t_j + (X^n-1) r_j$ (ZK), evaluate on

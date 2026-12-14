@@ -89,7 +89,7 @@ pub trait Air {
 pub const PREIMAGE_LEN: usize = 4;
 
 /// Periodic values for round `r`: `C_{2r}` and `M^{-1}·C_{2r+1}` (24 values).
-fn round_periodic_values(r: usize) -> [Fp; 2 * STATE_WIDTH] {
+pub(crate) fn round_periodic_values(r: usize) -> [Fp; 2 * STATE_WIDTH] {
     let mut v = [Fp::ZERO; 2 * STATE_WIDTH];
     let mut c2 = [Fp::ZERO; STATE_WIDTH];
     for i in 0..STATE_WIDTH {
@@ -103,7 +103,7 @@ fn round_periodic_values(r: usize) -> [Fp; 2 * STATE_WIDTH] {
 
 /// `out_i = (M^{-1}·next − K2)_i^7 − (M·cur^7 + C1)_i` — zero iff `next` is one
 /// Rescue-Prime round applied to `cur` (degree 7).
-fn rescue_round_constraint<E: FieldElement>(current: &[E], next: &[E], periodic: &[E], out: &mut [E]) {
+pub(crate) fn rescue_round_constraint<E: FieldElement>(current: &[E], next: &[E], periodic: &[E], out: &mut [E]) {
     let mut cur7 = [E::ZERO; STATE_WIDTH];
     let mut nxt = [E::ZERO; STATE_WIDTH];
     for i in 0..STATE_WIDTH {
@@ -119,7 +119,7 @@ fn rescue_round_constraint<E: FieldElement>(current: &[E], next: &[E], periodic:
 }
 
 /// Initial sponge state for a 4-element message `x`: `[4,0,0,0 | x | 1,0,0,0]`.
-fn sponge_input_state(x: &[Fp; PREIMAGE_LEN]) -> [Fp; STATE_WIDTH] {
+pub(crate) fn sponge_input_state(x: &[Fp; PREIMAGE_LEN]) -> [Fp; STATE_WIDTH] {
     let mut state = RescuePrime::initial_state(PREIMAGE_LEN);
     for i in 0..PREIMAGE_LEN {
         state[4 + i] += x[i];
@@ -241,7 +241,7 @@ impl Air for RescuePreimageAir {
 // ---------------------------------------------------------------------------------
 
 /// Rows per permutation block in the hash-chain trace.
-const BLOCK: usize = NUM_ROUNDS + 1;
+pub(crate) const BLOCK: usize = NUM_ROUNDS + 1;
 
 /// Statement: "I know `w ∈ F_p^4` such that `H^k(w) = digest`", where
 /// `H = RescuePrime::hash_elements` on 4-element inputs and `k` is a power of two.

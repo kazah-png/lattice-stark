@@ -4,6 +4,32 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] — 2026-12-14
+
+### Added
+- `stark::membership`: zero-knowledge proof of membership in a Rescue-Prime Merkle
+  group with a Semaphore-style nullifier (`MembershipAir`, 17 columns, 21 degree-8
+  constraints, `n = 2^⌈log₂ 8(d+2)⌉` rows; depth 1–32). The signalled message is bound
+  through Fiat–Shamir (signature of knowledge). API: `identity_commitment`,
+  `nullifier`, `topic_digest`, `message_digest`, `MembershipStatement`,
+  `MembershipWitness` (wiped on drop), `prove_membership`, `verify_membership`.
+- `credential`: post-quantum anonymous credentials — ML-DSA-65 signed group roots
+  (`SignedRoot`, `sign_root`, `verify_root`), presentations (`present`,
+  `Presentation::to_bytes`/`from_bytes`), `NullifierRegistry`, `check_presentation`,
+  `verify_presentation` and `CredentialError` (`BadRootSignature`, `Proof`,
+  `DoubleSignal`).
+- `tests/test_credentials.rs` (10 tests): completeness at depths 3 and 6, wrong public
+  inputs, invalid witnesses, cheating traces, nullifier re-binding, nullifier scoping,
+  secret non-leakage, full credential flow with double-signal detection, wrong issuer
+  and tampered roots, presentation encoding. Unit tests for the membership AIR
+  (including a non-boolean path-bit attack) and a credential doctest.
+- CLI: demo section 5 (64-member group, signed root, anonymous vote, detected double
+  vote, replay and wrong-issuer rejection) and membership benchmarks (depth 10 and 20).
+
+### Changed
+- `air.rs`: the Rescue round constraint, round constants, sponge input state and block
+  size are shared with the membership AIR (`pub(crate)`).
+
 ## [0.2.0] — 2026-12-11
 
 ### Added

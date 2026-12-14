@@ -54,3 +54,18 @@ reproducer and the affected commit. We aim to acknowledge reports within 7 days.
 7. The STARK proof encoding (`StarkProof::to_bytes`, version 2) is canonical and
    length-checked, but has not been fuzzed beyond the random bit-flip tests in
    `tests/test_zk_stark.rs`. Version-1 proofs (base-field challenges) are not accepted.
+8. **Anonymous credentials** (`credential`, `stark::membership`) are a research
+   construction in the style of Semaphore, not a reviewed protocol:
+   * anonymity is only as good as the STARK's zero knowledge (item 6) and the size of
+     the group; network-level metadata is out of scope;
+   * the nullifier `merge(w, topic)` is deterministic: reusing a topic links signals of
+     the same member *by design*; applications must choose topics accordingly;
+   * `NullifierRegistry` is an in-memory set; persistence, concurrency and per-epoch
+     policy belong to the application;
+   * the member secret `w` must be uniformly random (4 field elements ≈ 256 bits); a
+     low-entropy secret can be brute-forced from its public identity commitment;
+   * the issuer is trusted to admit members honestly and learns which commitments are
+     in the group (not who signals).
+9. The membership prover (`prove_membership`) handles the secret and the leaf index
+   with ordinary, non-constant-time code (the STARK prover is not hardened, see the
+   threat model).

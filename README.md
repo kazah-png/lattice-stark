@@ -20,7 +20,8 @@
 | Rescue-Prime sponge | $m=12$, $\alpha=7$, Cauchy MDS, 7 rounds | ✅ cross-checked with an independent Python model |
 | Quadratic extension $\mathbb F_{p^2} = \mathbb F_p[u]/(u^2-7)$ | all STARK challenges | ✅ field axioms, Frobenius, non-residue checks |
 | zk-STARK (AIR + DEEP-ALI + FRI) | transparent, Fiat–Shamir, grinding | ✅ completeness, soundness, ZK and serialization tests |
-| Statements | Rescue-Prime preimage, hash chain $H^k(w)$, Fibonacci | ✅ ~104-bit conjectured soundness by default |
+| Statements | Rescue-Prime preimage, hash chain $H^k(w)$, Merkle-group membership, Fibonacci | ✅ ~104-bit conjectured soundness by default |
+| **Anonymous credentials** | ML-DSA-65 signed group root + STARK membership + nullifiers (Semaphore-style) | ✅ double-signal detection, wrong-issuer / tampered-root / cheating-trace rejection |
 
 > ⚠️ **Research / educational code. Not audited.** Read [SECURITY.md](SECURITY.md) before using it for anything that matters.
 
@@ -30,9 +31,9 @@
 
 ```bash
 cargo build --release
-cargo test --release                      # 31 unit + 40 integration + 1 doc test
+cargo test --release                      # 34 unit + 50 integration + 2 doc tests
 cargo clippy --all-targets -- -D warnings
-cargo run --release -- --demo             # PQ handshake + signature + ZK proofs
+cargo run --release -- --demo             # PQ handshake + signature + ZK proofs + anonymous vote
 cargo run --release -- --bench            # micro-benchmarks
 
 # Prove / verify with files (K = 1: plain preimage; K = 2^j: hash chain H^K)
@@ -64,6 +65,23 @@ let (digest, proof) = stark::prove_rescue_preimage(&w, &params, &[42u8; 32]).unw
 let bytes = proof.to_bytes(); // canonical, versioned encoding
 let proof = stark::StarkProof::from_bytes(&bytes).unwrap();
 stark::verify_rescue_preimage(&digest, &proof, &params).unwrap();
+```
+
+```rust
+// Post-quantum anonymous credential: vote once per topic without revealing who you are.
+use lattice_stark::credential::{present, sign_root, verify_presentation, NullifierRegistry};
+use lattice_stark::stark::{identity_commitment, merkle::MerkleTree, MembershipWitness};
+
+let members: Vec<[Fp; 4]> = (0..8u64).map(|i| [Fp::new(i + 100); 4]).collect(); // secrets
+let tree = MerkleTree::new(members.iter().map(identity_commitment).collect());
+let (issuer_pk, issuer_sk) = ml_dsa::keygen(&mut rng);
+let signed = sign_root(&issuer_sk, &tree.root(), tree.depth(), /* epoch */ 1, &mut rng).unwrap();
+
+let me = MembershipWitness::from_tree(members[5], &tree, 5);
+let vote = present(&signed, &me, b"poll-42", b"YES", &params, &[1u8; 32]).unwrap();
+let mut seen = NullifierRegistry::new();
+verify_presentation(&issuer_pk, &signed, b"poll-42", b"YES", &vote, &params, &mut seen).unwrap();
+// A second vote by the same member on "poll-42" fails with CredentialError::DoubleSignal.
 ```
 
 ---
@@ -167,7 +185,19 @@ The tests measure exactly this: for a random (far) codeword a single query is re
 $$\min\big(Q\log_2\rho^{-1} + \text{grinding},\ 128-\lceil\log_2(dN+M)\rceil\big) = \min(96 + 8,\ 117) = \mathbf{104}\ \textbf{bits}$$
 (v0.1, with base-field challenges, was capped at 53 bits). Details: [docs/STARK_PROTOCOL.md](docs/STARK_PROTOCOL.md).
 
-### 2.5 Proof encoding
+### 2.5 Anonymous group membership and credentials
+
+**Statement** (public $d$, $\mathsf{root}$, $\tau$ = topic, $\nu$ = nullifier, $\mu$ = message):
+$$\exists\, w\in\mathbb F_p^4,\ i < 2^d,\ \pi:\quad \mathsf{MerkleVerify}\big(\mathsf{root}, i, H(w), \pi\big)\ \wedge\ \nu = \mathsf{merge}(w, \tau),$$
+with $H$ = Rescue-Prime sponge and $\mathsf{merge}$ = its 2-to-1 compression (the same functions as the Merkle tree). $\mu$ is absorbed into the Fiat–Shamir transcript, turning the proof into a *signature of knowledge* on the message; neither $w$ nor $i$ is revealed.
+
+**AIR** (`MembershipAir`, 17 columns: 12 state + 4 auxiliary + 1 path bit; $n = 2^{\lceil\log_2 8(d+2)\rceil}$ rows). Block 0 computes $\nu = \mathsf{merge}(w,\tau)$, block 1 the leaf $H(w)$, blocks $2..d+1$ the path. Public selector columns switch between
+$$\underbrace{s_{\text{round}}\,P_i}_{\text{Rescue round}} + \underbrace{s_{\text{link}_0}\,(\mathbf s'_i - \mathrm{SpongeIn}(\mathbf a)_i)}_{\text{leaf input}=w} + \underbrace{s_{\text{link}_m}\,(\mathbf s'_i - \mathrm{MergeIn}_i)}_{\text{next tree level}},\qquad \mathrm{MergeIn} = \big[0,1,0,0 \,\Vert\, c + b(\mathbf a-c) \,\Vert\, \mathbf a + b(c-\mathbf a)\big],$$
+where $c$ is the current digest, $\mathbf a$ the sibling and $b$ the path bit; plus $s_{\text{first}}(\mathbf a - w)$ and $s_{b_0}(\mathbf a' - \mathbf a)$ (the *same* $w$ feeds the nullifier and the leaf) and $s_{\text{link}_m}\, b(b-1)$ (booleanity). 21 constraints of degree 8. A depth-20 group ($2^{20}$ members) needs a 256-row trace.
+
+**Credentials** (`credential` module). The issuer signs $\texttt{"LATTICE-STARK/group-root/v1"} \Vert \mathsf{root} \Vert d \Vert \mathsf{epoch}$ with ML-DSA-65 (context `lattice-stark-group`). A presentation is $(\nu, \text{proof})$; the verifier checks the root signature, the STARK and that $\nu$ is fresh in its `NullifierRegistry`. Since $\nu$ is deterministic per (member, topic), a second signal on the same topic is detected (`DoubleSignal`) while signals on different topics are unlinkable. Every component is plausibly post-quantum: Module-LWE/SIS for the signature and only hash collision-resistance for the STARK.
+
+### 2.6 Proof encoding
 
 `StarkProof::to_bytes` / `from_bytes` use a versioned little-endian format (`"LSTK"`, version 2). The parser rejects non-canonical field elements ($\ge p$), impossible length prefixes (before allocating), wrong magic/version and trailing bytes, so every proof has exactly one encoding; together with the non-malleable batch Merkle verifier, any modified byte makes the proof invalid (fuzz-tested with random bit flips).
 
@@ -179,7 +209,7 @@ Measured on the development machine (Windows 11, x86-64 with AVX2/BMI2/AES-NI, R
 
 | Check | Result |
 |---|---|
-| Unit + integration + doc tests | **72 / 72 pass** (release and debug-with-overflow-checks) |
+| Unit + integration + doc tests | **86 / 86 pass** (release and debug-with-overflow-checks) |
 | `cargo clippy --all-targets -- -D warnings` | clean |
 | `no_std` build for `thumbv7em-none-eabihf` | clean |
 | ML-KEM-768 ACVP | 5 keyGen, 5 encaps, 10 decaps (5 implicit rejections), 20 key checks |
@@ -189,6 +219,9 @@ Measured on the development machine (Windows 11, x86-64 with AVX2/BMI2/AES-NI, R
 | dudect Welch $t$ — `ct_eq` | $\lvert t\rvert \approx 0.04$; positive control (early-exit `==`) $\lvert t\rvert \approx 800$ |
 | STARK proof (Rescue preimage, ZK, 104-bit) | 74,913 bytes, prove ≈ 100 ms, **verify ≈ 15–30 ms** |
 | STARK proof (hash chain $H^{16}$, 128-row trace) | 88,401 bytes, prove ≈ 200 ms, verify ≈ 20 ms |
+| Membership proof (depth 6, 64 members) | 91,121 bytes, prove ≈ 280 ms, verify ≈ 25 ms |
+| Membership proof (depth 20, $2^{20}$ members) | prove ≈ 450 ms, verify ≈ 25 ms |
+| Credential soundness | wrong root / topic / nullifier / message / depth, non-member, wrong index, non-boolean path bit, tampered secret copy / sibling / bit / root lane (cheating prover), other member's nullifier, wrong issuer, tampered root / epoch / signature, double signal: all rejected |
 | STARK soundness | tampered trace cell (preimage and chain), digest, chain length, trace/comp/FRI openings, Merkle siblings, roots, OOD values, final value, PoW nonce, 300 random bit flips of the encoding: all rejected |
 
 | Primitive | Time |
@@ -210,8 +243,10 @@ src/
   hash/rescue_prime.rs
   lattice/ring_kyber.rs, ml_kem.rs, ring_dilithium.rs, ml_dsa.rs
   stark/field.rs, extension.rs, poly.rs, merkle.rs, transcript.rs, air.rs, fri.rs, prover.rs
+  stark/membership.rs  anonymous Merkle-group membership AIR with nullifiers
+  credential.rs     ML-DSA-65 signed roots, presentations, nullifier registry
 tests/
-  test_constant_time.rs  test_ml_kem_768.rs  test_ml_dsa_65.rs  test_zk_stark.rs
+  test_constant_time.rs  test_ml_kem_768.rs  test_ml_dsa_65.rs  test_zk_stark.rs  test_credentials.rs
   data/*.kat             NIST ACVP-Server vectors (subset)
 docs/LATTICE_MATH.md, docs/STARK_PROTOCOL.md
 ```

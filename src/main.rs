@@ -5,8 +5,10 @@
 //! lattice-stark --bench    timing of every primitive
 //! ```
 
+use lattice_stark::credential;
 use lattice_stark::hash::sha3_256;
 use lattice_stark::lattice::{ml_dsa, ml_kem};
+use lattice_stark::stark::merkle::MerkleTree;
 use lattice_stark::stark::{self, Fp, StarkParams};
 use lattice_stark::CryptoRng;
 use std::time::{Duration, Instant};
@@ -213,12 +215,73 @@ fn demo() -> Result<(), lattice_stark::Error> {
         if chain_ok { "\x1b[32mACCEPT\x1b[0m" } else { "\x1b[31mREJECT\x1b[0m" }
     );
 
+    // ------------------------------------------------------------------ credentials
+    let cred_ok = demo_credentials(&mut rng, &params)?;
+
     section("summary");
     println!(
         "  ML-KEM-768 agreement: {agree}   ML-DSA-65 valid: {ok}   STARK preimage: {}   STARK hash chain: {chain_ok}",
         stark::verify_rescue_preimage(&digest, &proof, &params).is_ok()
     );
+    println!("  anonymous credential: {cred_ok}");
     Ok(())
+}
+
+fn verdict<E: std::fmt::Debug>(r: &Result<(), E>, expect_ok: bool) -> String {
+    match (r, expect_ok) {
+        (Ok(()), true) => "\x1b[32mACCEPT\x1b[0m".into(),
+        (Ok(()), false) => "\x1b[31mACCEPTED\x1b[0m".into(),
+        (Err(e), true) => format!("\x1b[31mREJECT {e:?}\x1b[0m"),
+        (Err(e), false) => format!("\x1b[32mrejected\x1b[0m ({e:?})"),
+    }
+}
+
+/// Section 5: an ML-DSA-signed group of 64 members, an anonymous vote and a detected
+/// double vote.
+fn demo_credentials(rng: &mut OsRng, params: &StarkParams) -> Result<bool, lattice_stark::Error> {
+    section("5. Post-quantum anonymous credential (ML-DSA root + STARK membership)");
+    let members: Vec<[Fp; 4]> = (0..64)
+        .map(|_| {
+            let mut b = [0u8; 32];
+            rng.fill_bytes(&mut b);
+            bytes_to_elems(&b)
+        })
+        .collect();
+    let tree = MerkleTree::new(members.iter().map(stark::identity_commitment).collect());
+    let (issuer_pk, issuer_sk) = ml_dsa::keygen(rng);
+    let signed = credential::sign_root(&issuer_sk, &tree.root(), tree.depth(), 1, rng)?;
+    println!(
+        "  issuer             64 identity commitments, depth {}, root signed with ML-DSA-65 (epoch {})",
+        tree.depth(),
+        signed.epoch
+    );
+    let voter = 37;
+    let witness = stark::MembershipWitness::from_tree(members[voter], &tree, voter);
+    let (topic, vote) = (b"referendum-2026".as_slice(), b"YES".as_slice());
+    let mut seed = [0u8; 32];
+    rng.fill_bytes(&mut seed);
+    let t = Instant::now();
+    let pres = credential::present(&signed, &witness, topic, vote, params, &seed)?;
+    println!(
+        "  member (secret)    Prove {:>12}   presentation = {} bytes (index and secret hidden)",
+        ms(t.elapsed()),
+        pres.to_bytes().len()
+    );
+    println!("  nullifier          {}", digest_hex(&pres.nullifier));
+    let mut registry = credential::NullifierRegistry::new();
+    let t = Instant::now();
+    let r1 = credential::verify_presentation(&issuer_pk, &signed, topic, vote, &pres, params, &mut registry);
+    println!("  verifier           Verify {:>11}   vote \"YES\" → {}", ms(t.elapsed()), verdict(&r1, true));
+    rng.fill_bytes(&mut seed);
+    let again = credential::present(&signed, &witness, topic, b"NO", params, &seed)?;
+    let r2 = credential::verify_presentation(&issuer_pk, &signed, topic, b"NO", &again, params, &mut registry);
+    println!("  same member votes  \"NO\" (fresh proof)  → {}", verdict(&r2, false));
+    let r3 = credential::check_presentation(&issuer_pk, &signed, topic, b"NO", &pres, params);
+    println!("  replayed proof     on another message → {}", verdict(&r3, false));
+    let (mallory_pk, _) = ml_dsa::keygen(rng);
+    let r4 = credential::check_presentation(&mallory_pk, &signed, topic, vote, &pres, params);
+    println!("  wrong issuer key   → {}", verdict(&r4, false));
+    Ok(r1.is_ok() && r2 == Err(credential::CredentialError::DoubleSignal) && r3.is_err() && r4.is_err())
 }
 
 // ------------------------------------------------------------------ file commands
@@ -380,6 +443,29 @@ fn run_bench() {
     bench("STARK verify (hash chain, k = 16)", 20, || {
         stark::verify_hash_chain(16, &cd, &cp, &params).unwrap();
     });
+    section("Anonymous membership (zk-STARK)");
+    for depth in [10usize, 20] {
+        // Synthetic authentication path of the requested depth (only the shape matters).
+        let siblings: Vec<_> = (0..depth as u64).map(|i| [Fp::new(i + 7); 4]).collect();
+        let secret = [Fp::new(1); 4];
+        let witness = stark::MembershipWitness { secret, index: 1, siblings };
+        let root = stark::merkle::compute_root(1, &stark::identity_commitment(&secret), &witness.siblings);
+        let topic = stark::topic_digest(b"bench");
+        let st = stark::MembershipStatement {
+            depth,
+            root,
+            topic,
+            nullifier: stark::nullifier(&secret, &topic),
+            message: stark::message_digest(b"m"),
+        };
+        let proof = stark::prove_membership(&st, &witness, &params, &[9; 32]).unwrap();
+        bench(&format!("prove membership (depth {depth})"), 3, || {
+            let _ = stark::prove_membership(&st, &witness, &params, &[9; 32]);
+        });
+        bench(&format!("verify membership (depth {depth})"), 20, || {
+            stark::verify_membership(&st, &proof, &params).unwrap();
+        });
+    }
 }
 
 fn usage() {

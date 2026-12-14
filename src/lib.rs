@@ -10,6 +10,8 @@
 //!   extension over the Goldilocks prime field, Rescue-Prime Merkle commitments,
 //!   DEEP-ALI composition and a FRI low-degree test, made non-interactive with a
 //!   Fiat–Shamir sponge transcript. No trusted setup.
+//! * **Post-quantum anonymous credentials** — ML-DSA-65 signed Merkle group roots and
+//!   zk-STARK membership proofs with Semaphore-style nullifiers ([`credential`]).
 //!
 //! Every secret-dependent computation in the lattice schemes is written without
 //! secret-dependent branches, secret-dependent memory indexing or hardware division.
@@ -44,6 +46,7 @@
 
 extern crate alloc;
 
+pub mod credential;
 pub mod ct;
 pub mod hash;
 pub mod lattice;
