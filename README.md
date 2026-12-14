@@ -25,6 +25,14 @@
 
 > ⚠️ **Research / educational code. Not audited.** Read [SECURITY.md](SECURITY.md) before using it for anything that matters.
 
+<p align="center">
+  <img src="assets/demo.svg" alt="Animated replay of cargo run --release -- --demo: ML-KEM-768 key exchange, ML-DSA-65 signature, zk-STARK proofs and an anonymous vote with double-vote detection" width="100%">
+</p>
+
+<p align="center">
+  <img src="assets/architecture.svg" alt="Architecture: applications (CLI, credential), protocols (ML-KEM, ML-DSA, STARK prover, AIRs), algebra (rings, fields, FRI, Merkle), hashing (Keccak, Rescue-Prime) and the constant-time layer" width="100%">
+</p>
+
 ---
 
 ## Quick start
@@ -39,6 +47,10 @@ cargo run --release -- --bench            # micro-benchmarks
 # Prove / verify with files (K = 1: plain preimage; K = 2^j: hash chain H^K)
 cargo run --release -- prove  <secret: 64 hex> proof.bin --chain 16   # prints the digest
 cargo run --release -- verify <digest: 64 hex> proof.bin --chain 16
+
+# Regenerate the README figures from real data (trace, benchmarks, soundness, demo)
+cargo run --release -- --demo > target/demo.txt
+cargo run --release --example visuals -- assets target/demo.txt
 ```
 
 ```rust
@@ -154,6 +166,10 @@ $$\mathrm{out}_i = s\cdot P_i(\mathbf s, \mathbf s') + (1-s)\cdot L_i(\mathbf s,
 
 ### 2.3 DEEP-ALI composition
 
+<p align="center">
+  <img src="assets/stark-pipeline.svg" alt="zk-STARK pipeline: execution trace, randomisation and low-degree extension, Merkle commitment, composition, DEEP out-of-domain check, FRI folding, grinding, queries, then the verifier" width="100%">
+</p>
+
 Let $H=\langle g\rangle$, $|H| = n$, and $D = s\cdot\langle\omega\rangle$, $|D| = M = \rho^{-1}N$. With transcript challenges $\alpha_k,\beta_b$:
 $$C(X) = \sum_k \alpha_k\, P_k\big(\tilde t(X), \tilde t(gX)\big)\,\frac{X-g^{n-1}}{X^n-1} \;+\; \sum_b \beta_b\,\frac{\tilde t_{c_b}(X) - v_b}{X - g^{r_b}},$$
 which is a polynomial of degree $< dN$ **iff** every constraint holds. It is committed as $C(X) = \sum_{i<d} X^{iN} H_i(X)$, checked at an out-of-domain point $z$, and the DEEP polynomial
@@ -181,6 +197,10 @@ The tests measure exactly this: for a random (far) codeword a single query is re
 
 *Grinding.* Before the query positions are drawn the prover must find a nonce whose transcript hash has `grinding_bits` trailing zeros (default 8), adding that many bits to the query-phase bound at a cost of $2^{8}$ hashes for the prover and one for the verifier.
 
+<p align="center">
+  <img src="assets/soundness.svg" alt="Conjectured and proven soundness in bits versus number of FRI queries for blowup factors 8, 16 and 32; the default (32 queries, blowup 8) gives 104 bits" width="100%">
+</p>
+
 *Field-size terms.* The DEEP-ALI check and the FRI commit phase add $\approx (dN + M)/|\mathbb F_{p^2}|$. For the Rescue statement ($d=7$, $N=128$, $M=1024$) this is $2^{-117}$, so the end-to-end conjectured soundness is
 $$\min\big(Q\log_2\rho^{-1} + \text{grinding},\ 128-\lceil\log_2(dN+M)\rceil\big) = \min(96 + 8,\ 117) = \mathbf{104}\ \textbf{bits}$$
 (v0.1, with base-field challenges, was capped at 53 bits). Details: [docs/STARK_PROTOCOL.md](docs/STARK_PROTOCOL.md).
@@ -194,6 +214,12 @@ with $H$ = Rescue-Prime sponge and $\mathsf{merge}$ = its 2-to-1 compression (th
 **AIR** (`MembershipAir`, 17 columns: 12 state + 4 auxiliary + 1 path bit; $n = 2^{\lceil\log_2 8(d+2)\rceil}$ rows). Block 0 computes $\nu = \mathsf{merge}(w,\tau)$, block 1 the leaf $H(w)$, blocks $2..d+1$ the path. Public selector columns switch between
 $$\underbrace{s_{\text{round}}\,P_i}_{\text{Rescue round}} + \underbrace{s_{\text{link}_0}\,(\mathbf s'_i - \mathrm{SpongeIn}(\mathbf a)_i)}_{\text{leaf input}=w} + \underbrace{s_{\text{link}_m}\,(\mathbf s'_i - \mathrm{MergeIn}_i)}_{\text{next tree level}},\qquad \mathrm{MergeIn} = \big[0,1,0,0 \,\Vert\, c + b(\mathbf a-c) \,\Vert\, \mathbf a + b(c-\mathbf a)\big],$$
 where $c$ is the current digest, $\mathbf a$ the sibling and $b$ the path bit; plus $s_{\text{first}}(\mathbf a - w)$ and $s_{b_0}(\mathbf a' - \mathbf a)$ (the *same* $w$ feeds the nullifier and the leaf) and $s_{\text{link}_m}\, b(b-1)$ (booleanity). 21 constraints of degree 8. A depth-20 group ($2^{20}$ members) needs a 256-row trace.
+
+The figure below is the **actual** trace of a depth-3 proof, rendered from `MembershipAir::build_trace` and validated with `Air::check_trace`. Amber cells are the secret (copied into the nullifier and leaf blocks), green cells are the Merkle siblings, and white cells are the path bits of index 5 = `101`₂. White outlines mark the boundary constraints: topic, nullifier and root.
+
+<p align="center">
+  <img src="assets/membership-trace.svg" alt="Heat map of the 64-row, 17-column membership execution trace with its five public selector columns, secret cells, Merkle siblings, path bits and boundary constraints highlighted" width="100%">
+</p>
 
 **Credentials** (`credential` module). The issuer signs $\texttt{"LATTICE-STARK/group-root/v1"} \Vert \mathsf{root} \Vert d \Vert \mathsf{epoch}$ with ML-DSA-65 (context `lattice-stark-group`). A presentation is $(\nu, \text{proof})$; the verifier checks the root signature, the STARK and that $\nu$ is fresh in its `NullifierRegistry`. Since $\nu$ is deterministic per (member, topic), a second signal on the same topic is detected (`DoubleSignal`) while signals on different topics are unlinkable. Every component is plausibly post-quantum: Module-LWE/SIS for the signature and only hash collision-resistance for the STARK.
 
@@ -224,6 +250,10 @@ Measured on the development machine (Windows 11, x86-64 with AVX2/BMI2/AES-NI, R
 | Credential soundness | wrong root / topic / nullifier / message / depth, non-member, wrong index, non-boolean path bit, tampered secret copy / sibling / bit / root lane (cheating prover), other member's nullifier, wrong issuer, tampered root / epoch / signature, double signal: all rejected |
 | STARK soundness | tampered trace cell (preimage and chain), digest, chain length, trace/comp/FRI openings, Merkle siblings, roots, OOD values, final value, PoW nonce, 300 random bit flips of the encoding: all rejected |
 
+<p align="center">
+  <img src="assets/benchmarks.svg" alt="Benchmark bar chart on a log scale: ML-KEM-768, ML-DSA-65, Rescue-Prime and zk-STARK prove and verify timings" width="100%">
+</p>
+
 | Primitive | Time |
 |---|---|
 | ML-KEM-768 keygen / encaps / decaps | ≈ 40–55 / 35–55 / 55–70 µs |
@@ -248,6 +278,8 @@ src/
 tests/
   test_constant_time.rs  test_ml_kem_768.rs  test_ml_dsa_65.rs  test_zk_stark.rs  test_credentials.rs
   data/*.kat             NIST ACVP-Server vectors (subset)
+examples/visuals.rs      generates assets/{membership-trace,benchmarks,soundness,demo}.svg from real data
+assets/                  logo and figures (architecture.svg, stark-pipeline.svg are hand-drawn)
 docs/LATTICE_MATH.md, docs/STARK_PROTOCOL.md
 ```
 

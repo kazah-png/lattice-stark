@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="500" viewBox="0 0 960 500" role="img" aria-label="zk-STARK pipeline: trace, low-degree extension, commitment, composition, DEEP, FRI, grinding, queries and verification">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f172a"/><stop offset="1" stop-color="#1e1b4b"/></linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#a78bfa"/></linearGradient>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#94a3b8"/></marker>
+    <marker id="arrc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#fbbf24"/></marker>
+    <style>
+      .t   { font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif; font-size: 13px; font-weight: 600; fill: #e2e8f0; }
+      .s   { font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif; font-size: 11px; fill: #94a3b8; }
+      .m   { font-family: ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace; font-size: 11px; fill: #cbd5e1; }
+      .n   { font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif; font-size: 11px; font-weight: 700; fill: #0f172a; text-anchor: middle; }
+      .box { fill: #0f172a; fill-opacity: .72; stroke: #a78bfa; stroke-width: 1.3; }
+      .ar  { stroke: #94a3b8; stroke-width: 1.4; fill: none; marker-end: url(#arr); }
+      .ch  { stroke: #fbbf24; stroke-width: 1.2; fill: none; marker-end: url(#arrc); stroke-dasharray: 3 3; }
+      .cl  { font-family: ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace; font-size: 10.5px; fill: #fbbf24; }
+    </style>
+  </defs>
+  <rect width="960" height="500" rx="14" fill="url(#bg)"/>
+  <text x="24" y="36" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="19" font-weight="600" fill="#e2e8f0">zk-STARK pipeline — DEEP-ALI + FRI, non-interactive, no trusted setup</text>
+  <text x="24" y="58" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12.5" fill="#94a3b8">Trace in F_p · every verifier challenge (amber) drawn from F_p² by the Rescue-Prime Fiat–Shamir transcript · defaults: ρ⁻¹ = 8, Q = 32, 8 grinding bits</text>
+
+  <!-- Row 1 -->
+  <g>
+    <rect x="24" y="84" width="213" height="104" rx="10" class="box"/>
+    <circle cx="44" cy="104" r="10" fill="url(#accent)"/><text x="44" y="108" class="n">1</text>
+    <text x="62" y="109" class="t">Execution trace</text>
+    <text x="38" y="132" class="m">T ∈ F_p^(n×w)</text>
+    <text x="38" y="150" class="s">rows = states, columns = registers</text>
+    <text x="38" y="166" class="s">AIR: transition + boundary</text>
+    <text x="38" y="180" class="s">constraints, secret witness inside</text>
+  </g>
+  <g>
+    <rect x="257" y="84" width="213" height="104" rx="10" class="box"/>
+    <circle cx="277" cy="104" r="10" fill="url(#accent)"/><text x="277" y="108" class="n">2</text>
+    <text x="295" y="109" class="t">Randomise + LDE</text>
+    <text x="271" y="132" class="m">t̃ = t + Z_H · r</text>
+    <text x="271" y="150" class="s">zero knowledge: openings are</text>
+    <text x="271" y="166" class="s">uniformly random; evaluate ×8</text>
+    <text x="271" y="180" class="s">on the coset D (Reed–Solomon)</text>
+  </g>
+  <g>
+    <rect x="490" y="84" width="213" height="104" rx="10" class="box"/>
+    <circle cx="510" cy="104" r="10" fill="url(#accent)"/><text x="510" y="108" class="n">3</text>
+    <text x="528" y="109" class="t">Commit</text>
+    <text x="504" y="132" class="m">root_T = Merkle(rows)</text>
+    <!-- mini Merkle tree -->
+    <g stroke="#64748b" stroke-width="1.2">
+      <line x1="596" y1="146" x2="566" y2="162"/><line x1="596" y1="146" x2="626" y2="162"/>
+      <line x1="566" y1="162" x2="551" y2="178"/><line x1="566" y1="162" x2="581" y2="178"/>
+      <line x1="626" y1="162" x2="611" y2="178"/><line x1="626" y1="162" x2="641" y2="178"/>
+    </g>
+    <circle cx="596" cy="146" r="4.5" fill="#a78bfa"/>
+    <g fill="#64748b"><circle cx="566" cy="162" r="3.5"/><circle cx="626" cy="162" r="3.5"/></g>
+    <g fill="#22d3ee"><rect x="547" y="175" width="8" height="7" rx="1.5"/><rect x="577" y="175" width="8" height="7" rx="1.5"/><rect x="607" y="175" width="8" height="7" rx="1.5"/><rect x="637" y="175" width="8" height="7" rx="1.5"/></g>
+  </g>
+  <g>
+    <rect x="723" y="84" width="213" height="104" rx="10" class="box"/>
+    <circle cx="743" cy="104" r="10" fill="url(#accent)"/><text x="743" y="108" class="n">4</text>
+    <text x="761" y="109" class="t">Composition (ALI)</text>
+    <text x="737" y="132" class="m">C = Σ αₖ Pₖ/Z_T</text>
+    <text x="737" y="148" class="m">  + Σ β_b (t̃ − v)/(X − gʳ)</text>
+    <text x="737" y="166" class="s">low degree ⇔ all constraints hold;</text>
+    <text x="737" y="180" class="s">split into Hᵢ, commit → root_C</text>
+  </g>
+  <path class="ar" d="M237 136 H255"/>
+  <path class="ar" d="M470 136 H488"/>
+  <path class="ar" d="M703 136 H721"/>
+  <path class="ar" d="M829 188 V198 H130 V208"/>
+
+  <!-- Row 2 -->
+  <g>
+    <rect x="24" y="210" width="213" height="104" rx="10" class="box"/>
+    <circle cx="44" cy="230" r="10" fill="url(#accent)"/><text x="44" y="234" class="n">5</text>
+    <text x="62" y="235" class="t">DEEP (out of domain)</text>
+    <text x="38" y="258" class="m">t̃(z), t̃(gz), Hᵢ(z)</text>
+    <text x="38" y="276" class="s">verifier checks</text>
+    <text x="38" y="292" class="m">C(z) = Σ z^(iN) Hᵢ(z)</text>
+    <text x="38" y="306" class="s">at a random z ∈ F_p²</text>
+  </g>
+  <g>
+    <rect x="257" y="210" width="213" height="104" rx="10" class="box"/>
+    <circle cx="277" cy="230" r="10" fill="url(#accent)"/><text x="277" y="234" class="n">6</text>
+    <text x="295" y="235" class="t">FRI folding</text>
+    <text x="271" y="258" class="m">f′(x²) = f_E(x²) + β·f_O(x²)</text>
+    <!-- folding bars: |D| = 1024 → 8 -->
+    <g fill="url(#accent)">
+      <rect x="271" y="268" width="184" height="5" rx="2"/>
+      <rect x="271" y="276" width="92" height="5" rx="2"/>
+      <rect x="271" y="284" width="46" height="5" rx="2"/>
+      <rect x="271" y="292" width="23" height="5" rx="2"/>
+      <rect x="271" y="300" width="11.5" height="5" rx="2"/>
+      <rect x="271" y="308" width="5.75" height="3" rx="1"/>
+    </g>
+    <text x="455" y="304" class="s" text-anchor="end">halve until constant</text>
+  </g>
+  <g>
+    <rect x="490" y="210" width="213" height="104" rx="10" class="box"/>
+    <circle cx="510" cy="230" r="10" fill="url(#accent)"/><text x="510" y="234" class="n">7</text>
+    <text x="528" y="235" class="t">Grinding</text>
+    <text x="504" y="258" class="m">H(transcript ‖ nonce)</text>
+    <text x="504" y="274" class="m">  ends in 8 zero bits</text>
+    <text x="504" y="292" class="s">2⁸ hashes for the prover,</text>
+    <text x="504" y="306" class="s">1 for the verifier, +8 bits</text>
+  </g>
+  <g>
+    <rect x="723" y="210" width="213" height="104" rx="10" class="box"/>
+    <circle cx="743" cy="230" r="10" fill="url(#accent)"/><text x="743" y="234" class="n">8</text>
+    <text x="761" y="235" class="t">Queries</text>
+    <text x="737" y="258" class="m">Q = 32 positions x</text>
+    <text x="737" y="276" class="s">open trace / composition / FRI</text>
+    <text x="737" y="292" class="s">at ±x with batch Merkle paths;</text>
+    <text x="737" y="306" class="s">error ≈ ρ^Q (conjectured)</text>
+  </g>
+  <path class="ar" d="M237 262 H255"/>
+  <path class="ar" d="M470 262 H488"/>
+  <path class="ar" d="M703 262 H721"/>
+
+  <!-- Fiat–Shamir transcript strip -->
+  <rect x="24" y="334" width="912" height="44" rx="10" fill="#fbbf24" fill-opacity="0.07" stroke="#fbbf24" stroke-opacity="0.5"/>
+  <text x="38" y="352" class="cl" font-weight="700">Fiat–Shamir transcript (Rescue-Prime sponge)</text>
+  <text x="38" y="369" class="cl">public inputs → root_T → α, β → root_C → z → γ → β₀ … β_L (FRI) → nonce → query positions</text>
+
+  <!-- proof + verifier -->
+  <rect x="24" y="398" width="300" height="80" rx="10" fill="#0f172a" fill-opacity=".72" stroke="url(#accent)" stroke-width="1.8"/>
+  <text x="40" y="422" class="t">StarkProof</text>
+  <text x="40" y="442" class="s">roots, OOD values, FRI layers, final constant,</text>
+  <text x="40" y="457" class="s">PoW nonce, 32 openings — canonical encoding</text>
+  <text x="40" y="472" class="m">≈ 75 KB (preimage) · ≈ 91 KB (membership)</text>
+  <path class="ar" d="M324 438 H356"/>
+  <rect x="358" y="398" width="578" height="80" rx="10" fill="#0f172a" fill-opacity=".72" stroke="#34d399" stroke-width="1.4"/>
+  <text x="374" y="422" class="t" style="fill:#34d399">Verifier  ≈ 25 ms</text>
+  <text x="374" y="442" class="s">replays the transcript · checks C(z) = Σ z^(iN) Hᵢ(z) · authenticates every opening against root_T, root_C, FRI roots</text>
+  <text x="374" y="457" class="s">recomputes the DEEP value f(±x) · checks FRI collinearity on every layer · checks the PoW nonce</text>
+  <text x="374" y="472" class="s">any tampered cell, sibling, layer, root or byte → rejected (tests/test_zk_stark.rs)</text>
+</svg>

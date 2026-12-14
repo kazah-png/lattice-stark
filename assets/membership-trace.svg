@@ -1,0 +1,1476 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="912" height="560" viewBox="0 0 912 560" role="img" aria-label="MembershipAir execution trace">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f172a"/><stop offset="1" stop-color="#1e1b4b"/></linearGradient>
+  <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#a78bfa"/></linearGradient>
+</defs>
+<rect width="912" height="560" rx="14" fill="url(#bg)"/>
+<defs><rect id="c" width="10.5" height="12.5" rx="2"/></defs>
+<text x="24.0" y="36.0" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="19" fill="#e2e8f0" text-anchor="start" font-weight="600">Anonymous membership — the real execution trace</text>
+<text x="24.0" y="58.0" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12.5" fill="#94a3b8" text-anchor="start" font-weight="400">MembershipAir, depth 3 (8 members, prover = leaf 5): 64 rows × 17 columns + 5 public selectors · 21 constraints of degree 8 · checked with Air::check_trace</text>
+<path d="M120.0 100 V95 H213.0 V100" stroke="#94a3b8" fill="none" stroke-width="1"/>
+<text x="166.5" y="88.0" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="10.5" fill="#fbbf24" text-anchor="middle" font-weight="500">ν = merge(w, τ)</text>
+<path d="M216.0 100 V95 H309.0 V100" stroke="#94a3b8" fill="none" stroke-width="1"/>
+<text x="262.5" y="88.0" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="10.5" fill="#e2e8f0" text-anchor="middle" font-weight="500">leaf = H(w)</text>
+<path d="M312.0 100 V95 H405.0 V100" stroke="#94a3b8" fill="none" stroke-width="1"/>
+<text x="358.5" y="88.0" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="10.5" fill="#e2e8f0" text-anchor="middle" font-weight="500">level 1</text>
+<path d="M408.0 100 V95 H501.0 V100" stroke="#94a3b8" fill="none" stroke-width="1"/>
+<text x="454.5" y="88.0" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="10.5" fill="#e2e8f0" text-anchor="middle" font-weight="500">level 2</text>
+<path d="M504.0 100 V95 H597.0 V100" stroke="#94a3b8" fill="none" stroke-width="1"/>
+<text x="550.5" y="88.0" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="10.5" fill="#e2e8f0" text-anchor="middle" font-weight="500">level 3 = root</text>
+<path d="M600.0 100 V95 H885.0 V100" stroke="#334155" fill="none" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="742.5" y="88.0" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="10.5" fill="#94a3b8" text-anchor="middle" font-weight="400">padding (all selectors 0, unconstrained)</text>
+<text x="110.0" y="126.5" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="10" fill="#94a3b8" text-anchor="end">s0  cap</text>
+<text x="110.0" y="140.5" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="10" fill="#94a3b8" text-anchor="end">s1  cap</text>
+<text x="110.0" y="154.5" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="10" fill="#94a3b8" text-anchor="end">s2  cap</text>
+<text x="110.0" y="168.5" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="10" fill="#94a3b8" text-anchor="end">s3  cap</text>
+<text x="110.0" y="182.5" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="10" fill="#94a3b8" text-anchor="end">s4  rate</text>
+<text x="110.0" y="196.5" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="10" fill="#94a3b8" text-anchor="end">s5  rate</text>
+<text x="110.0" y="210.5" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="10" fill="#94a3b8" text-anchor="end">s6  rate</text>
+<text x="110.0" y="224.5" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="10" fill="#94a3b8" text-anchor="end">s7  rate</text>
+<text x="110.0" y="238.5" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="10" fill="#94a3b8" text-anchor="end">s8  rate</text>
+<text x="110.0" y="252.5" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="10" fill="#94a3b8" text-anchor="end">s9  rate</text>
+<text x="110.0" y="266.5" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="10" fill="#94a3b8" text-anchor="end">s10  rate</text>
+<text x="110.0" y="280.5" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="10" fill="#94a3b8" text-anchor="end">s11  rate</text>
+<text x="110.0" y="300.5" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="10" fill="#94a3b8" text-anchor="end">a0  aux</text>
+<text x="110.0" y="314.5" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="10" fill="#94a3b8" text-anchor="end">a1  aux</text>
+<text x="110.0" y="328.5" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="10" fill="#94a3b8" text-anchor="end">a2  aux</text>
+<text x="110.0" y="342.5" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="10" fill="#94a3b8" text-anchor="end">a3  aux</text>
+<text x="110.0" y="362.5" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="10" fill="#94a3b8" text-anchor="end">b   bit</text>
+<text x="110.0" y="402.5" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="10" fill="#94a3b8" text-anchor="end">s_round</text>
+<text x="110.0" y="416.5" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="10" fill="#94a3b8" text-anchor="end">s_first</text>
+<text x="110.0" y="430.5" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="10" fill="#94a3b8" text-anchor="end">s_b0</text>
+<text x="110.0" y="444.5" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="10" fill="#94a3b8" text-anchor="end">s_link0</text>
+<text x="110.0" y="458.5" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="10" fill="#94a3b8" text-anchor="end">s_linkm</text>
+<text x="120.0" y="383.0" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11" fill="#94a3b8" text-anchor="start" font-weight="500">public selector columns (periodic, known to the verifier)</text>
+<use href="#c" x="120" y="116" fill="#1e293b" stroke="#ffffff" stroke-width="1.6"/>
+<use href="#c" x="132" y="116" fill="#8b9af7" fill-opacity="0.73"/>
+<use href="#c" x="144" y="116" fill="#77a5f6" fill-opacity="0.71"/>
+<use href="#c" x="156" y="116" fill="#9d90f9" fill-opacity="0.51"/>
+<use href="#c" x="168" y="116" fill="#53b8f2" fill-opacity="0.88"/>
+<use href="#c" x="180" y="116" fill="#69acf4" fill-opacity="0.65"/>
+<use href="#c" x="192" y="116" fill="#2ccdef" fill-opacity="0.58"/>
+<use href="#c" x="204" y="116" fill="#8f98f8" fill-opacity="0.72"/>
+<use href="#c" x="216" y="116" fill="#64748b"/>
+<use href="#c" x="228" y="116" fill="#a68bfa" fill-opacity="0.71"/>
+<use href="#c" x="240" y="116" fill="#47bff1" fill-opacity="0.95"/>
+<use href="#c" x="252" y="116" fill="#26d1ee" fill-opacity="0.71"/>
+<use href="#c" x="264" y="116" fill="#9f90f9" fill-opacity="0.66"/>
+<use href="#c" x="276" y="116" fill="#5fb2f4" fill-opacity="0.90"/>
+<use href="#c" x="288" y="116" fill="#34c9f0" fill-opacity="0.70"/>
+<use href="#c" x="300" y="116" fill="#9c91f9" fill-opacity="0.96"/>
+<use href="#c" x="312" y="116" fill="#1e293b"/>
+<use href="#c" x="324" y="116" fill="#9495f8" fill-opacity="0.69"/>
+<use href="#c" x="336" y="116" fill="#34c9f0" fill-opacity="0.46"/>
+<use href="#c" x="348" y="116" fill="#6cabf5" fill-opacity="0.92"/>
+<use href="#c" x="360" y="116" fill="#23d2ee" fill-opacity="0.67"/>
+<use href="#c" x="372" y="116" fill="#67adf4" fill-opacity="0.55"/>
+<use href="#c" x="384" y="116" fill="#71a8f5" fill-opacity="0.80"/>
+<use href="#c" x="396" y="116" fill="#5fb2f4" fill-opacity="0.69"/>
+<use href="#c" x="408" y="116" fill="#1e293b"/>
+<use href="#c" x="420" y="116" fill="#25d1ee" fill-opacity="0.49"/>
+<use href="#c" x="432" y="116" fill="#38c7f0" fill-opacity="0.99"/>
+<use href="#c" x="444" y="116" fill="#5eb3f3" fill-opacity="0.62"/>
+<use href="#c" x="456" y="116" fill="#35c9f0" fill-opacity="0.61"/>
+<use href="#c" x="468" y="116" fill="#27d0ee" fill-opacity="0.97"/>
+<use href="#c" x="480" y="116" fill="#69acf4" fill-opacity="0.65"/>
+<use href="#c" x="492" y="116" fill="#2fccef" fill-opacity="0.49"/>
+<use href="#c" x="504" y="116" fill="#1e293b"/>
+<use href="#c" x="516" y="116" fill="#a18ef9" fill-opacity="0.99"/>
+<use href="#c" x="528" y="116" fill="#7da2f6" fill-opacity="0.71"/>
+<use href="#c" x="540" y="116" fill="#71a8f5" fill-opacity="0.55"/>
+<use href="#c" x="552" y="116" fill="#9595f8" fill-opacity="0.79"/>
+<use href="#c" x="564" y="116" fill="#9893f9" fill-opacity="0.80"/>
+<use href="#c" x="576" y="116" fill="#a18ef9" fill-opacity="0.92"/>
+<use href="#c" x="588" y="116" fill="#3cc5f0" fill-opacity="1.00"/>
+<use href="#c" x="600" y="116" fill="#1e293b"/>
+<use href="#c" x="612" y="116" fill="#1e293b"/>
+<use href="#c" x="624" y="116" fill="#1e293b"/>
+<use href="#c" x="636" y="116" fill="#1e293b"/>
+<use href="#c" x="648" y="116" fill="#1e293b"/>
+<use href="#c" x="660" y="116" fill="#1e293b"/>
+<use href="#c" x="672" y="116" fill="#1e293b"/>
+<use href="#c" x="684" y="116" fill="#1e293b"/>
+<use href="#c" x="696" y="116" fill="#1e293b"/>
+<use href="#c" x="708" y="116" fill="#1e293b"/>
+<use href="#c" x="720" y="116" fill="#1e293b"/>
+<use href="#c" x="732" y="116" fill="#1e293b"/>
+<use href="#c" x="744" y="116" fill="#1e293b"/>
+<use href="#c" x="756" y="116" fill="#1e293b"/>
+<use href="#c" x="768" y="116" fill="#1e293b"/>
+<use href="#c" x="780" y="116" fill="#1e293b"/>
+<use href="#c" x="792" y="116" fill="#1e293b"/>
+<use href="#c" x="804" y="116" fill="#1e293b"/>
+<use href="#c" x="816" y="116" fill="#1e293b"/>
+<use href="#c" x="828" y="116" fill="#1e293b"/>
+<use href="#c" x="840" y="116" fill="#1e293b"/>
+<use href="#c" x="852" y="116" fill="#1e293b"/>
+<use href="#c" x="864" y="116" fill="#1e293b"/>
+<use href="#c" x="876" y="116" fill="#1e293b"/>
+<use href="#c" x="120" y="130" fill="#64748b" stroke="#ffffff" stroke-width="1.6"/>
+<use href="#c" x="132" y="130" fill="#5ab5f3" fill-opacity="0.62"/>
+<use href="#c" x="144" y="130" fill="#35c9f0" fill-opacity="0.88"/>
+<use href="#c" x="156" y="130" fill="#25d2ee" fill-opacity="0.97"/>
+<use href="#c" x="168" y="130" fill="#50baf2" fill-opacity="0.84"/>
+<use href="#c" x="180" y="130" fill="#5bb4f3" fill-opacity="0.94"/>
+<use href="#c" x="192" y="130" fill="#3ac6f0" fill-opacity="0.50"/>
+<use href="#c" x="204" y="130" fill="#26d1ee" fill-opacity="0.97"/>
+<use href="#c" x="216" y="130" fill="#1e293b"/>
+<use href="#c" x="228" y="130" fill="#57b6f3" fill-opacity="0.59"/>
+<use href="#c" x="240" y="130" fill="#69adf4" fill-opacity="0.57"/>
+<use href="#c" x="252" y="130" fill="#5db3f3" fill-opacity="0.77"/>
+<use href="#c" x="264" y="130" fill="#59b5f3" fill-opacity="0.74"/>
+<use href="#c" x="276" y="130" fill="#4dbcf2" fill-opacity="0.51"/>
+<use href="#c" x="288" y="130" fill="#879df7" fill-opacity="0.88"/>
+<use href="#c" x="300" y="130" fill="#25d1ee" fill-opacity="0.73"/>
+<use href="#c" x="312" y="130" fill="#64748b"/>
+<use href="#c" x="324" y="130" fill="#38c7f0" fill-opacity="0.75"/>
+<use href="#c" x="336" y="130" fill="#40c3f1" fill-opacity="0.63"/>
+<use href="#c" x="348" y="130" fill="#a28efa" fill-opacity="0.48"/>
+<use href="#c" x="360" y="130" fill="#57b6f3" fill-opacity="0.68"/>
+<use href="#c" x="372" y="130" fill="#57b6f3" fill-opacity="0.98"/>
+<use href="#c" x="384" y="130" fill="#849ef7" fill-opacity="0.47"/>
+<use href="#c" x="396" y="130" fill="#70a9f5" fill-opacity="0.57"/>
+<use href="#c" x="408" y="130" fill="#64748b"/>
+<use href="#c" x="420" y="130" fill="#869df7" fill-opacity="0.46"/>
+<use href="#c" x="432" y="130" fill="#2ecdef" fill-opacity="0.66"/>
+<use href="#c" x="444" y="130" fill="#46c0f1" fill-opacity="0.75"/>
+<use href="#c" x="456" y="130" fill="#6eaaf5" fill-opacity="0.59"/>
+<use href="#c" x="468" y="130" fill="#5ab5f3" fill-opacity="0.75"/>
+<use href="#c" x="480" y="130" fill="#899bf7" fill-opacity="0.92"/>
+<use href="#c" x="492" y="130" fill="#32cbef" fill-opacity="0.64"/>
+<use href="#c" x="504" y="130" fill="#64748b"/>
+<use href="#c" x="516" y="130" fill="#76a5f6" fill-opacity="0.91"/>
+<use href="#c" x="528" y="130" fill="#49bef1" fill-opacity="0.84"/>
+<use href="#c" x="540" y="130" fill="#62b0f4" fill-opacity="0.93"/>
+<use href="#c" x="552" y="130" fill="#74a7f5" fill-opacity="0.88"/>
+<use href="#c" x="564" y="130" fill="#8b9af7" fill-opacity="0.91"/>
+<use href="#c" x="576" y="130" fill="#42c1f1" fill-opacity="0.92"/>
+<use href="#c" x="588" y="130" fill="#7aa4f6" fill-opacity="0.66"/>
+<use href="#c" x="600" y="130" fill="#1e293b"/>
+<use href="#c" x="612" y="130" fill="#1e293b"/>
+<use href="#c" x="624" y="130" fill="#1e293b"/>
+<use href="#c" x="636" y="130" fill="#1e293b"/>
+<use href="#c" x="648" y="130" fill="#1e293b"/>
+<use href="#c" x="660" y="130" fill="#1e293b"/>
+<use href="#c" x="672" y="130" fill="#1e293b"/>
+<use href="#c" x="684" y="130" fill="#1e293b"/>
+<use href="#c" x="696" y="130" fill="#1e293b"/>
+<use href="#c" x="708" y="130" fill="#1e293b"/>
+<use href="#c" x="720" y="130" fill="#1e293b"/>
+<use href="#c" x="732" y="130" fill="#1e293b"/>
+<use href="#c" x="744" y="130" fill="#1e293b"/>
+<use href="#c" x="756" y="130" fill="#1e293b"/>
+<use href="#c" x="768" y="130" fill="#1e293b"/>
+<use href="#c" x="780" y="130" fill="#1e293b"/>
+<use href="#c" x="792" y="130" fill="#1e293b"/>
+<use href="#c" x="804" y="130" fill="#1e293b"/>
+<use href="#c" x="816" y="130" fill="#1e293b"/>
+<use href="#c" x="828" y="130" fill="#1e293b"/>
+<use href="#c" x="840" y="130" fill="#1e293b"/>
+<use href="#c" x="852" y="130" fill="#1e293b"/>
+<use href="#c" x="864" y="130" fill="#1e293b"/>
+<use href="#c" x="876" y="130" fill="#1e293b"/>
+<use href="#c" x="120" y="144" fill="#1e293b" stroke="#ffffff" stroke-width="1.6"/>
+<use href="#c" x="132" y="144" fill="#61b1f4" fill-opacity="0.60"/>
+<use href="#c" x="144" y="144" fill="#9495f8" fill-opacity="0.50"/>
+<use href="#c" x="156" y="144" fill="#859ef7" fill-opacity="0.47"/>
+<use href="#c" x="168" y="144" fill="#30cbef"/>
+<use href="#c" x="180" y="144" fill="#71a8f5" fill-opacity="0.69"/>
+<use href="#c" x="192" y="144" fill="#41c2f1" fill-opacity="0.58"/>
+<use href="#c" x="204" y="144" fill="#35c9f0" fill-opacity="0.98"/>
+<use href="#c" x="216" y="144" fill="#1e293b"/>
+<use href="#c" x="228" y="144" fill="#869df7" fill-opacity="0.77"/>
+<use href="#c" x="240" y="144" fill="#31cbef" fill-opacity="0.83"/>
+<use href="#c" x="252" y="144" fill="#49bef2" fill-opacity="0.66"/>
+<use href="#c" x="264" y="144" fill="#8b9af7" fill-opacity="0.93"/>
+<use href="#c" x="276" y="144" fill="#7ca2f6" fill-opacity="0.84"/>
+<use href="#c" x="288" y="144" fill="#35c9f0" fill-opacity="0.74"/>
+<use href="#c" x="300" y="144" fill="#26d1ee" fill-opacity="0.87"/>
+<use href="#c" x="312" y="144" fill="#1e293b"/>
+<use href="#c" x="324" y="144" fill="#3cc5f0" fill-opacity="0.87"/>
+<use href="#c" x="336" y="144" fill="#60b2f4" fill-opacity="0.65"/>
+<use href="#c" x="348" y="144" fill="#45c0f1" fill-opacity="0.72"/>
+<use href="#c" x="360" y="144" fill="#2bceef" fill-opacity="0.48"/>
+<use href="#c" x="372" y="144" fill="#56b7f3" fill-opacity="0.76"/>
+<use href="#c" x="384" y="144" fill="#8c99f8" fill-opacity="0.94"/>
+<use href="#c" x="396" y="144" fill="#65aff4" fill-opacity="0.87"/>
+<use href="#c" x="408" y="144" fill="#1e293b"/>
+<use href="#c" x="420" y="144" fill="#41c2f1" fill-opacity="0.91"/>
+<use href="#c" x="432" y="144" fill="#9e90f9" fill-opacity="0.58"/>
+<use href="#c" x="444" y="144" fill="#38c7f0" fill-opacity="0.67"/>
+<use href="#c" x="456" y="144" fill="#a48dfa" fill-opacity="0.76"/>
+<use href="#c" x="468" y="144" fill="#41c2f1" fill-opacity="0.57"/>
+<use href="#c" x="480" y="144" fill="#a38dfa" fill-opacity="0.82"/>
+<use href="#c" x="492" y="144" fill="#23d3ee" fill-opacity="0.98"/>
+<use href="#c" x="504" y="144" fill="#1e293b"/>
+<use href="#c" x="516" y="144" fill="#45c0f1" fill-opacity="0.50"/>
+<use href="#c" x="528" y="144" fill="#62b1f4" fill-opacity="0.74"/>
+<use href="#c" x="540" y="144" fill="#33caf0" fill-opacity="0.46"/>
+<use href="#c" x="552" y="144" fill="#65aff4" fill-opacity="0.73"/>
+<use href="#c" x="564" y="144" fill="#829ff7" fill-opacity="0.97"/>
+<use href="#c" x="576" y="144" fill="#5cb3f3" fill-opacity="0.84"/>
+<use href="#c" x="588" y="144" fill="#8a9bf7" fill-opacity="0.79"/>
+<use href="#c" x="600" y="144" fill="#1e293b"/>
+<use href="#c" x="612" y="144" fill="#1e293b"/>
+<use href="#c" x="624" y="144" fill="#1e293b"/>
+<use href="#c" x="636" y="144" fill="#1e293b"/>
+<use href="#c" x="648" y="144" fill="#1e293b"/>
+<use href="#c" x="660" y="144" fill="#1e293b"/>
+<use href="#c" x="672" y="144" fill="#1e293b"/>
+<use href="#c" x="684" y="144" fill="#1e293b"/>
+<use href="#c" x="696" y="144" fill="#1e293b"/>
+<use href="#c" x="708" y="144" fill="#1e293b"/>
+<use href="#c" x="720" y="144" fill="#1e293b"/>
+<use href="#c" x="732" y="144" fill="#1e293b"/>
+<use href="#c" x="744" y="144" fill="#1e293b"/>
+<use href="#c" x="756" y="144" fill="#1e293b"/>
+<use href="#c" x="768" y="144" fill="#1e293b"/>
+<use href="#c" x="780" y="144" fill="#1e293b"/>
+<use href="#c" x="792" y="144" fill="#1e293b"/>
+<use href="#c" x="804" y="144" fill="#1e293b"/>
+<use href="#c" x="816" y="144" fill="#1e293b"/>
+<use href="#c" x="828" y="144" fill="#1e293b"/>
+<use href="#c" x="840" y="144" fill="#1e293b"/>
+<use href="#c" x="852" y="144" fill="#1e293b"/>
+<use href="#c" x="864" y="144" fill="#1e293b"/>
+<use href="#c" x="876" y="144" fill="#1e293b"/>
+<use href="#c" x="120" y="158" fill="#1e293b" stroke="#ffffff" stroke-width="1.6"/>
+<use href="#c" x="132" y="158" fill="#43c1f1" fill-opacity="0.58"/>
+<use href="#c" x="144" y="158" fill="#44c0f1" fill-opacity="0.89"/>
+<use href="#c" x="156" y="158" fill="#4ebbf2" fill-opacity="0.66"/>
+<use href="#c" x="168" y="158" fill="#9595f8" fill-opacity="0.74"/>
+<use href="#c" x="180" y="158" fill="#45c0f1" fill-opacity="0.78"/>
+<use href="#c" x="192" y="158" fill="#77a5f6" fill-opacity="0.88"/>
+<use href="#c" x="204" y="158" fill="#30ccef" fill-opacity="0.99"/>
+<use href="#c" x="216" y="158" fill="#1e293b"/>
+<use href="#c" x="228" y="158" fill="#5db3f3" fill-opacity="0.60"/>
+<use href="#c" x="240" y="158" fill="#889cf7" fill-opacity="0.88"/>
+<use href="#c" x="252" y="158" fill="#33caf0" fill-opacity="0.59"/>
+<use href="#c" x="264" y="158" fill="#56b7f3" fill-opacity="0.89"/>
+<use href="#c" x="276" y="158" fill="#7ea1f6" fill-opacity="0.85"/>
+<use href="#c" x="288" y="158" fill="#3cc5f0" fill-opacity="0.84"/>
+<use href="#c" x="300" y="158" fill="#24d2ee" fill-opacity="0.86"/>
+<use href="#c" x="312" y="158" fill="#1e293b"/>
+<use href="#c" x="324" y="158" fill="#6aacf5" fill-opacity="0.97"/>
+<use href="#c" x="336" y="158" fill="#889cf7" fill-opacity="0.78"/>
+<use href="#c" x="348" y="158" fill="#38c7f0" fill-opacity="0.65"/>
+<use href="#c" x="360" y="158" fill="#37c8f0" fill-opacity="0.64"/>
+<use href="#c" x="372" y="158" fill="#44c1f1" fill-opacity="0.55"/>
+<use href="#c" x="384" y="158" fill="#36c8f0" fill-opacity="0.86"/>
+<use href="#c" x="396" y="158" fill="#9098f8" fill-opacity="0.52"/>
+<use href="#c" x="408" y="158" fill="#1e293b"/>
+<use href="#c" x="420" y="158" fill="#3fc3f1" fill-opacity="0.92"/>
+<use href="#c" x="432" y="158" fill="#62b1f4" fill-opacity="0.92"/>
+<use href="#c" x="444" y="158" fill="#46c0f1" fill-opacity="0.93"/>
+<use href="#c" x="456" y="158" fill="#39c7f0" fill-opacity="0.49"/>
+<use href="#c" x="468" y="158" fill="#42c1f1" fill-opacity="0.76"/>
+<use href="#c" x="480" y="158" fill="#8b9af7" fill-opacity="0.83"/>
+<use href="#c" x="492" y="158" fill="#2ccdef" fill-opacity="0.61"/>
+<use href="#c" x="504" y="158" fill="#1e293b"/>
+<use href="#c" x="516" y="158" fill="#44c0f1" fill-opacity="0.85"/>
+<use href="#c" x="528" y="158" fill="#a08ff9" fill-opacity="0.47"/>
+<use href="#c" x="540" y="158" fill="#70a9f5" fill-opacity="0.56"/>
+<use href="#c" x="552" y="158" fill="#4cbcf2" fill-opacity="0.93"/>
+<use href="#c" x="564" y="158" fill="#74a7f5" fill-opacity="0.86"/>
+<use href="#c" x="576" y="158" fill="#27d0ee" fill-opacity="0.51"/>
+<use href="#c" x="588" y="158" fill="#51b9f2" fill-opacity="0.81"/>
+<use href="#c" x="600" y="158" fill="#1e293b"/>
+<use href="#c" x="612" y="158" fill="#1e293b"/>
+<use href="#c" x="624" y="158" fill="#1e293b"/>
+<use href="#c" x="636" y="158" fill="#1e293b"/>
+<use href="#c" x="648" y="158" fill="#1e293b"/>
+<use href="#c" x="660" y="158" fill="#1e293b"/>
+<use href="#c" x="672" y="158" fill="#1e293b"/>
+<use href="#c" x="684" y="158" fill="#1e293b"/>
+<use href="#c" x="696" y="158" fill="#1e293b"/>
+<use href="#c" x="708" y="158" fill="#1e293b"/>
+<use href="#c" x="720" y="158" fill="#1e293b"/>
+<use href="#c" x="732" y="158" fill="#1e293b"/>
+<use href="#c" x="744" y="158" fill="#1e293b"/>
+<use href="#c" x="756" y="158" fill="#1e293b"/>
+<use href="#c" x="768" y="158" fill="#1e293b"/>
+<use href="#c" x="780" y="158" fill="#1e293b"/>
+<use href="#c" x="792" y="158" fill="#1e293b"/>
+<use href="#c" x="804" y="158" fill="#1e293b"/>
+<use href="#c" x="816" y="158" fill="#1e293b"/>
+<use href="#c" x="828" y="158" fill="#1e293b"/>
+<use href="#c" x="840" y="158" fill="#1e293b"/>
+<use href="#c" x="852" y="158" fill="#1e293b"/>
+<use href="#c" x="864" y="158" fill="#1e293b"/>
+<use href="#c" x="876" y="158" fill="#1e293b"/>
+<use href="#c" x="120" y="172" fill="#fbbf24" fill-opacity="0.92"/>
+<use href="#c" x="132" y="172" fill="#75a6f5" fill-opacity="0.64"/>
+<use href="#c" x="144" y="172" fill="#62b0f4" fill-opacity="0.88"/>
+<use href="#c" x="156" y="172" fill="#9595f8" fill-opacity="0.47"/>
+<use href="#c" x="168" y="172" fill="#869df7" fill-opacity="0.83"/>
+<use href="#c" x="180" y="172" fill="#9297f8" fill-opacity="1.00"/>
+<use href="#c" x="192" y="172" fill="#23d3ee" fill-opacity="0.81"/>
+<use href="#c" x="204" y="172" fill="#54b8f3" fill-opacity="0.55" stroke="#ffffff" stroke-width="1.6"/>
+<use href="#c" x="216" y="172" fill="#fbbf24" fill-opacity="0.92"/>
+<use href="#c" x="228" y="172" fill="#2ccdef" fill-opacity="0.51"/>
+<use href="#c" x="240" y="172" fill="#7da2f6" fill-opacity="0.98"/>
+<use href="#c" x="252" y="172" fill="#59b5f3" fill-opacity="0.77"/>
+<use href="#c" x="264" y="172" fill="#4bbdf2" fill-opacity="0.45"/>
+<use href="#c" x="276" y="172" fill="#25d1ee" fill-opacity="0.83"/>
+<use href="#c" x="288" y="172" fill="#28d0ef" fill-opacity="0.79"/>
+<use href="#c" x="300" y="172" fill="#60b2f4" fill-opacity="0.98"/>
+<use href="#c" x="312" y="172" fill="#46c0f1" fill-opacity="0.88"/>
+<use href="#c" x="324" y="172" fill="#9495f8" fill-opacity="0.69"/>
+<use href="#c" x="336" y="172" fill="#3cc5f0" fill-opacity="0.54"/>
+<use href="#c" x="348" y="172" fill="#70a9f5" fill-opacity="0.99"/>
+<use href="#c" x="360" y="172" fill="#7ca2f6" fill-opacity="0.61"/>
+<use href="#c" x="372" y="172" fill="#a58cfa" fill-opacity="0.90"/>
+<use href="#c" x="384" y="172" fill="#829ff7" fill-opacity="0.98"/>
+<use href="#c" x="396" y="172" fill="#34c9f0" fill-opacity="0.88"/>
+<use href="#c" x="408" y="172" fill="#34c9f0" fill-opacity="0.88"/>
+<use href="#c" x="420" y="172" fill="#43c1f1" fill-opacity="0.85"/>
+<use href="#c" x="432" y="172" fill="#66aef4" fill-opacity="0.76"/>
+<use href="#c" x="444" y="172" fill="#80a0f7" fill-opacity="0.82"/>
+<use href="#c" x="456" y="172" fill="#61b1f4" fill-opacity="0.93"/>
+<use href="#c" x="468" y="172" fill="#4abdf2" fill-opacity="0.88"/>
+<use href="#c" x="480" y="172" fill="#9d90f9" fill-opacity="0.62"/>
+<use href="#c" x="492" y="172" fill="#34c9f0" fill-opacity="0.56"/>
+<use href="#c" x="504" y="172" fill="#79a4f6" fill-opacity="0.91"/>
+<use href="#c" x="516" y="172" fill="#a58cfa" fill-opacity="0.63"/>
+<use href="#c" x="528" y="172" fill="#829ff7" fill-opacity="0.73"/>
+<use href="#c" x="540" y="172" fill="#42c2f1" fill-opacity="0.58"/>
+<use href="#c" x="552" y="172" fill="#41c2f1" fill-opacity="0.56"/>
+<use href="#c" x="564" y="172" fill="#5cb4f3" fill-opacity="0.83"/>
+<use href="#c" x="576" y="172" fill="#59b5f3" fill-opacity="0.75"/>
+<use href="#c" x="588" y="172" fill="#a58cfa" fill-opacity="0.64" stroke="#ffffff" stroke-width="1.6"/>
+<use href="#c" x="600" y="172" fill="#1e293b"/>
+<use href="#c" x="612" y="172" fill="#1e293b"/>
+<use href="#c" x="624" y="172" fill="#1e293b"/>
+<use href="#c" x="636" y="172" fill="#1e293b"/>
+<use href="#c" x="648" y="172" fill="#1e293b"/>
+<use href="#c" x="660" y="172" fill="#1e293b"/>
+<use href="#c" x="672" y="172" fill="#1e293b"/>
+<use href="#c" x="684" y="172" fill="#1e293b"/>
+<use href="#c" x="696" y="172" fill="#1e293b"/>
+<use href="#c" x="708" y="172" fill="#1e293b"/>
+<use href="#c" x="720" y="172" fill="#1e293b"/>
+<use href="#c" x="732" y="172" fill="#1e293b"/>
+<use href="#c" x="744" y="172" fill="#1e293b"/>
+<use href="#c" x="756" y="172" fill="#1e293b"/>
+<use href="#c" x="768" y="172" fill="#1e293b"/>
+<use href="#c" x="780" y="172" fill="#1e293b"/>
+<use href="#c" x="792" y="172" fill="#1e293b"/>
+<use href="#c" x="804" y="172" fill="#1e293b"/>
+<use href="#c" x="816" y="172" fill="#1e293b"/>
+<use href="#c" x="828" y="172" fill="#1e293b"/>
+<use href="#c" x="840" y="172" fill="#1e293b"/>
+<use href="#c" x="852" y="172" fill="#1e293b"/>
+<use href="#c" x="864" y="172" fill="#1e293b"/>
+<use href="#c" x="876" y="172" fill="#1e293b"/>
+<use href="#c" x="120" y="186" fill="#fbbf24" fill-opacity="0.98"/>
+<use href="#c" x="132" y="186" fill="#4fbaf2" fill-opacity="0.86"/>
+<use href="#c" x="144" y="186" fill="#a28efa" fill-opacity="0.75"/>
+<use href="#c" x="156" y="186" fill="#9396f8" fill-opacity="0.60"/>
+<use href="#c" x="168" y="186" fill="#899bf7" fill-opacity="0.53"/>
+<use href="#c" x="180" y="186" fill="#819ff7" fill-opacity="0.95"/>
+<use href="#c" x="192" y="186" fill="#58b6f3" fill-opacity="0.56"/>
+<use href="#c" x="204" y="186" fill="#55b7f3" fill-opacity="0.80" stroke="#ffffff" stroke-width="1.6"/>
+<use href="#c" x="216" y="186" fill="#fbbf24" fill-opacity="0.98"/>
+<use href="#c" x="228" y="186" fill="#64aff4" fill-opacity="0.72"/>
+<use href="#c" x="240" y="186" fill="#71a8f5" fill-opacity="0.89"/>
+<use href="#c" x="252" y="186" fill="#899bf7" fill-opacity="0.97"/>
+<use href="#c" x="264" y="186" fill="#a08ff9" fill-opacity="0.95"/>
+<use href="#c" x="276" y="186" fill="#8b9af8" fill-opacity="0.60"/>
+<use href="#c" x="288" y="186" fill="#52b9f2" fill-opacity="0.58"/>
+<use href="#c" x="300" y="186" fill="#a08ff9" fill-opacity="0.95"/>
+<use href="#c" x="312" y="186" fill="#9893f9" fill-opacity="0.99"/>
+<use href="#c" x="324" y="186" fill="#3bc5f0" fill-opacity="0.71"/>
+<use href="#c" x="336" y="186" fill="#36c8f0" fill-opacity="0.65"/>
+<use href="#c" x="348" y="186" fill="#53b9f2" fill-opacity="0.77"/>
+<use href="#c" x="360" y="186" fill="#57b6f3" fill-opacity="0.88"/>
+<use href="#c" x="372" y="186" fill="#78a4f6" fill-opacity="0.62"/>
+<use href="#c" x="384" y="186" fill="#76a5f6" fill-opacity="0.50"/>
+<use href="#c" x="396" y="186" fill="#58b6f3" fill-opacity="0.66"/>
+<use href="#c" x="408" y="186" fill="#58b6f3" fill-opacity="0.66"/>
+<use href="#c" x="420" y="186" fill="#38c7f0" fill-opacity="0.51"/>
+<use href="#c" x="432" y="186" fill="#8d99f8" fill-opacity="0.98"/>
+<use href="#c" x="444" y="186" fill="#23d3ee" fill-opacity="0.64"/>
+<use href="#c" x="456" y="186" fill="#48bef1" fill-opacity="0.51"/>
+<use href="#c" x="468" y="186" fill="#81a0f7" fill-opacity="0.89"/>
+<use href="#c" x="480" y="186" fill="#a78bfa" fill-opacity="0.93"/>
+<use href="#c" x="492" y="186" fill="#4bbdf2" fill-opacity="0.69"/>
+<use href="#c" x="504" y="186" fill="#a38dfa" fill-opacity="0.67"/>
+<use href="#c" x="516" y="186" fill="#a38dfa" fill-opacity="0.91"/>
+<use href="#c" x="528" y="186" fill="#5eb3f3" fill-opacity="0.99"/>
+<use href="#c" x="540" y="186" fill="#a48dfa" fill-opacity="0.75"/>
+<use href="#c" x="552" y="186" fill="#80a0f7" fill-opacity="0.50"/>
+<use href="#c" x="564" y="186" fill="#3fc3f1" fill-opacity="0.68"/>
+<use href="#c" x="576" y="186" fill="#61b1f4" fill-opacity="0.64"/>
+<use href="#c" x="588" y="186" fill="#7ba3f6" fill-opacity="0.94" stroke="#ffffff" stroke-width="1.6"/>
+<use href="#c" x="600" y="186" fill="#1e293b"/>
+<use href="#c" x="612" y="186" fill="#1e293b"/>
+<use href="#c" x="624" y="186" fill="#1e293b"/>
+<use href="#c" x="636" y="186" fill="#1e293b"/>
+<use href="#c" x="648" y="186" fill="#1e293b"/>
+<use href="#c" x="660" y="186" fill="#1e293b"/>
+<use href="#c" x="672" y="186" fill="#1e293b"/>
+<use href="#c" x="684" y="186" fill="#1e293b"/>
+<use href="#c" x="696" y="186" fill="#1e293b"/>
+<use href="#c" x="708" y="186" fill="#1e293b"/>
+<use href="#c" x="720" y="186" fill="#1e293b"/>
+<use href="#c" x="732" y="186" fill="#1e293b"/>
+<use href="#c" x="744" y="186" fill="#1e293b"/>
+<use href="#c" x="756" y="186" fill="#1e293b"/>
+<use href="#c" x="768" y="186" fill="#1e293b"/>
+<use href="#c" x="780" y="186" fill="#1e293b"/>
+<use href="#c" x="792" y="186" fill="#1e293b"/>
+<use href="#c" x="804" y="186" fill="#1e293b"/>
+<use href="#c" x="816" y="186" fill="#1e293b"/>
+<use href="#c" x="828" y="186" fill="#1e293b"/>
+<use href="#c" x="840" y="186" fill="#1e293b"/>
+<use href="#c" x="852" y="186" fill="#1e293b"/>
+<use href="#c" x="864" y="186" fill="#1e293b"/>
+<use href="#c" x="876" y="186" fill="#1e293b"/>
+<use href="#c" x="120" y="200" fill="#fbbf24" fill-opacity="0.70"/>
+<use href="#c" x="132" y="200" fill="#75a6f6" fill-opacity="0.78"/>
+<use href="#c" x="144" y="200" fill="#889cf7" fill-opacity="0.87"/>
+<use href="#c" x="156" y="200" fill="#78a4f6" fill-opacity="0.70"/>
+<use href="#c" x="168" y="200" fill="#889cf7" fill-opacity="0.55"/>
+<use href="#c" x="180" y="200" fill="#31cbef" fill-opacity="0.49"/>
+<use href="#c" x="192" y="200" fill="#869df7" fill-opacity="0.55"/>
+<use href="#c" x="204" y="200" fill="#64aff4" fill-opacity="0.91" stroke="#ffffff" stroke-width="1.6"/>
+<use href="#c" x="216" y="200" fill="#fbbf24" fill-opacity="0.70"/>
+<use href="#c" x="228" y="200" fill="#42c1f1" fill-opacity="0.63"/>
+<use href="#c" x="240" y="200" fill="#37c7f0" fill-opacity="0.85"/>
+<use href="#c" x="252" y="200" fill="#38c7f0" fill-opacity="0.72"/>
+<use href="#c" x="264" y="200" fill="#859ef7" fill-opacity="0.72"/>
+<use href="#c" x="276" y="200" fill="#8e98f8" fill-opacity="0.78"/>
+<use href="#c" x="288" y="200" fill="#a28efa" fill-opacity="0.90"/>
+<use href="#c" x="300" y="200" fill="#839ef7" fill-opacity="0.53"/>
+<use href="#c" x="312" y="200" fill="#9495f8" fill-opacity="0.49"/>
+<use href="#c" x="324" y="200" fill="#30ccef" fill-opacity="0.90"/>
+<use href="#c" x="336" y="200" fill="#5db3f3" fill-opacity="0.95"/>
+<use href="#c" x="348" y="200" fill="#64aff4" fill-opacity="0.76"/>
+<use href="#c" x="360" y="200" fill="#7fa1f6" fill-opacity="0.59"/>
+<use href="#c" x="372" y="200" fill="#56b7f3" fill-opacity="0.67"/>
+<use href="#c" x="384" y="200" fill="#a18ef9" fill-opacity="0.94"/>
+<use href="#c" x="396" y="200" fill="#70a9f5" fill-opacity="0.50"/>
+<use href="#c" x="408" y="200" fill="#70a9f5" fill-opacity="0.50"/>
+<use href="#c" x="420" y="200" fill="#56b7f3" fill-opacity="0.62"/>
+<use href="#c" x="432" y="200" fill="#5ab5f3" fill-opacity="0.80"/>
+<use href="#c" x="444" y="200" fill="#3dc4f0" fill-opacity="0.50"/>
+<use href="#c" x="456" y="200" fill="#3dc5f0" fill-opacity="0.54"/>
+<use href="#c" x="468" y="200" fill="#3cc5f0" fill-opacity="0.85"/>
+<use href="#c" x="480" y="200" fill="#839ef7" fill-opacity="0.95"/>
+<use href="#c" x="492" y="200" fill="#48bef1" fill-opacity="0.88"/>
+<use href="#c" x="504" y="200" fill="#33caf0" fill-opacity="0.50"/>
+<use href="#c" x="516" y="200" fill="#25d1ee" fill-opacity="0.94"/>
+<use href="#c" x="528" y="200" fill="#859df7" fill-opacity="0.53"/>
+<use href="#c" x="540" y="200" fill="#4bbdf2" fill-opacity="0.53"/>
+<use href="#c" x="552" y="200" fill="#3fc3f1" fill-opacity="0.73"/>
+<use href="#c" x="564" y="200" fill="#a58cfa" fill-opacity="0.51"/>
+<use href="#c" x="576" y="200" fill="#849ef7" fill-opacity="0.89"/>
+<use href="#c" x="588" y="200" fill="#35c9f0" fill-opacity="0.62" stroke="#ffffff" stroke-width="1.6"/>
+<use href="#c" x="600" y="200" fill="#1e293b"/>
+<use href="#c" x="612" y="200" fill="#1e293b"/>
+<use href="#c" x="624" y="200" fill="#1e293b"/>
+<use href="#c" x="636" y="200" fill="#1e293b"/>
+<use href="#c" x="648" y="200" fill="#1e293b"/>
+<use href="#c" x="660" y="200" fill="#1e293b"/>
+<use href="#c" x="672" y="200" fill="#1e293b"/>
+<use href="#c" x="684" y="200" fill="#1e293b"/>
+<use href="#c" x="696" y="200" fill="#1e293b"/>
+<use href="#c" x="708" y="200" fill="#1e293b"/>
+<use href="#c" x="720" y="200" fill="#1e293b"/>
+<use href="#c" x="732" y="200" fill="#1e293b"/>
+<use href="#c" x="744" y="200" fill="#1e293b"/>
+<use href="#c" x="756" y="200" fill="#1e293b"/>
+<use href="#c" x="768" y="200" fill="#1e293b"/>
+<use href="#c" x="780" y="200" fill="#1e293b"/>
+<use href="#c" x="792" y="200" fill="#1e293b"/>
+<use href="#c" x="804" y="200" fill="#1e293b"/>
+<use href="#c" x="816" y="200" fill="#1e293b"/>
+<use href="#c" x="828" y="200" fill="#1e293b"/>
+<use href="#c" x="840" y="200" fill="#1e293b"/>
+<use href="#c" x="852" y="200" fill="#1e293b"/>
+<use href="#c" x="864" y="200" fill="#1e293b"/>
+<use href="#c" x="876" y="200" fill="#1e293b"/>
+<use href="#c" x="120" y="214" fill="#fbbf24" fill-opacity="0.64"/>
+<use href="#c" x="132" y="214" fill="#44c1f1" fill-opacity="0.91"/>
+<use href="#c" x="144" y="214" fill="#4abdf2" fill-opacity="0.84"/>
+<use href="#c" x="156" y="214" fill="#73a7f5" fill-opacity="0.51"/>
+<use href="#c" x="168" y="214" fill="#6aacf4" fill-opacity="0.53"/>
+<use href="#c" x="180" y="214" fill="#44c1f1" fill-opacity="0.51"/>
+<use href="#c" x="192" y="214" fill="#4ebbf2" fill-opacity="0.69"/>
+<use href="#c" x="204" y="214" fill="#56b7f3" fill-opacity="0.70" stroke="#ffffff" stroke-width="1.6"/>
+<use href="#c" x="216" y="214" fill="#fbbf24" fill-opacity="0.64"/>
+<use href="#c" x="228" y="214" fill="#9a92f9" fill-opacity="0.65"/>
+<use href="#c" x="240" y="214" fill="#4ebbf2" fill-opacity="0.94"/>
+<use href="#c" x="252" y="214" fill="#849ef7" fill-opacity="0.88"/>
+<use href="#c" x="264" y="214" fill="#40c3f1" fill-opacity="0.68"/>
+<use href="#c" x="276" y="214" fill="#3ac6f0" fill-opacity="0.90"/>
+<use href="#c" x="288" y="214" fill="#31cbef" fill-opacity="0.76"/>
+<use href="#c" x="300" y="214" fill="#3ec4f1" fill-opacity="0.92"/>
+<use href="#c" x="312" y="214" fill="#2acfef" fill-opacity="0.47"/>
+<use href="#c" x="324" y="214" fill="#23d2ee" fill-opacity="0.86"/>
+<use href="#c" x="336" y="214" fill="#2dcdef" fill-opacity="0.97"/>
+<use href="#c" x="348" y="214" fill="#7aa4f6" fill-opacity="0.87"/>
+<use href="#c" x="360" y="214" fill="#6eaaf5" fill-opacity="0.88"/>
+<use href="#c" x="372" y="214" fill="#2ccdef" fill-opacity="0.53"/>
+<use href="#c" x="384" y="214" fill="#35c9f0" fill-opacity="0.71"/>
+<use href="#c" x="396" y="214" fill="#4abdf2" fill-opacity="0.47"/>
+<use href="#c" x="408" y="214" fill="#4abdf2" fill-opacity="0.47"/>
+<use href="#c" x="420" y="214" fill="#2dcdef" fill-opacity="0.45"/>
+<use href="#c" x="432" y="214" fill="#a08ff9" fill-opacity="0.54"/>
+<use href="#c" x="444" y="214" fill="#80a0f6" fill-opacity="0.86"/>
+<use href="#c" x="456" y="214" fill="#5eb3f3" fill-opacity="0.78"/>
+<use href="#c" x="468" y="214" fill="#9d91f9" fill-opacity="0.91"/>
+<use href="#c" x="480" y="214" fill="#9e90f9" fill-opacity="0.80"/>
+<use href="#c" x="492" y="214" fill="#7ba3f6" fill-opacity="0.64"/>
+<use href="#c" x="504" y="214" fill="#a58cfa" fill-opacity="0.49"/>
+<use href="#c" x="516" y="214" fill="#42c2f1" fill-opacity="0.79"/>
+<use href="#c" x="528" y="214" fill="#4ebbf2" fill-opacity="0.46"/>
+<use href="#c" x="540" y="214" fill="#9595f8" fill-opacity="0.81"/>
+<use href="#c" x="552" y="214" fill="#30cbef" fill-opacity="0.53"/>
+<use href="#c" x="564" y="214" fill="#65aff4" fill-opacity="0.70"/>
+<use href="#c" x="576" y="214" fill="#6dabf5" fill-opacity="0.45"/>
+<use href="#c" x="588" y="214" fill="#9197f8" fill-opacity="0.93" stroke="#ffffff" stroke-width="1.6"/>
+<use href="#c" x="600" y="214" fill="#1e293b"/>
+<use href="#c" x="612" y="214" fill="#1e293b"/>
+<use href="#c" x="624" y="214" fill="#1e293b"/>
+<use href="#c" x="636" y="214" fill="#1e293b"/>
+<use href="#c" x="648" y="214" fill="#1e293b"/>
+<use href="#c" x="660" y="214" fill="#1e293b"/>
+<use href="#c" x="672" y="214" fill="#1e293b"/>
+<use href="#c" x="684" y="214" fill="#1e293b"/>
+<use href="#c" x="696" y="214" fill="#1e293b"/>
+<use href="#c" x="708" y="214" fill="#1e293b"/>
+<use href="#c" x="720" y="214" fill="#1e293b"/>
+<use href="#c" x="732" y="214" fill="#1e293b"/>
+<use href="#c" x="744" y="214" fill="#1e293b"/>
+<use href="#c" x="756" y="214" fill="#1e293b"/>
+<use href="#c" x="768" y="214" fill="#1e293b"/>
+<use href="#c" x="780" y="214" fill="#1e293b"/>
+<use href="#c" x="792" y="214" fill="#1e293b"/>
+<use href="#c" x="804" y="214" fill="#1e293b"/>
+<use href="#c" x="816" y="214" fill="#1e293b"/>
+<use href="#c" x="828" y="214" fill="#1e293b"/>
+<use href="#c" x="840" y="214" fill="#1e293b"/>
+<use href="#c" x="852" y="214" fill="#1e293b"/>
+<use href="#c" x="864" y="214" fill="#1e293b"/>
+<use href="#c" x="876" y="214" fill="#1e293b"/>
+<use href="#c" x="120" y="228" fill="#9992f9" fill-opacity="0.47" stroke="#ffffff" stroke-width="1.6"/>
+<use href="#c" x="132" y="228" fill="#3cc5f0" fill-opacity="0.90"/>
+<use href="#c" x="144" y="228" fill="#56b7f3" fill-opacity="0.72"/>
+<use href="#c" x="156" y="228" fill="#31cbef" fill-opacity="0.79"/>
+<use href="#c" x="168" y="228" fill="#27d0ee" fill-opacity="0.55"/>
+<use href="#c" x="180" y="228" fill="#80a0f7" fill-opacity="0.64"/>
+<use href="#c" x="192" y="228" fill="#9595f8" fill-opacity="0.59"/>
+<use href="#c" x="204" y="228" fill="#819ff7" fill-opacity="0.55"/>
+<use href="#c" x="216" y="228" fill="#64748b"/>
+<use href="#c" x="228" y="228" fill="#63b0f4" fill-opacity="0.59"/>
+<use href="#c" x="240" y="228" fill="#849ef7" fill-opacity="0.55"/>
+<use href="#c" x="252" y="228" fill="#76a5f6" fill-opacity="0.60"/>
+<use href="#c" x="264" y="228" fill="#9d91f9" fill-opacity="0.93"/>
+<use href="#c" x="276" y="228" fill="#76a5f6" fill-opacity="0.46"/>
+<use href="#c" x="288" y="228" fill="#879cf7" fill-opacity="0.75"/>
+<use href="#c" x="300" y="228" fill="#22d3ee" fill-opacity="0.48"/>
+<use href="#c" x="312" y="228" fill="#60b2f4" fill-opacity="0.98"/>
+<use href="#c" x="324" y="228" fill="#5fb2f3" fill-opacity="0.64"/>
+<use href="#c" x="336" y="228" fill="#3ec4f1" fill-opacity="0.78"/>
+<use href="#c" x="348" y="228" fill="#a68bfa" fill-opacity="0.51"/>
+<use href="#c" x="360" y="228" fill="#3fc3f1" fill-opacity="0.76"/>
+<use href="#c" x="372" y="228" fill="#2dcdef" fill-opacity="0.60"/>
+<use href="#c" x="384" y="228" fill="#27d0ee" fill-opacity="0.74"/>
+<use href="#c" x="396" y="228" fill="#70a9f5" fill-opacity="0.90"/>
+<use href="#c" x="408" y="228" fill="#71a8f5" fill-opacity="0.70"/>
+<use href="#c" x="420" y="228" fill="#35c9f0" fill-opacity="0.85"/>
+<use href="#c" x="432" y="228" fill="#4cbcf2" fill-opacity="0.86"/>
+<use href="#c" x="444" y="228" fill="#45c0f1" fill-opacity="0.47"/>
+<use href="#c" x="456" y="228" fill="#9595f8" fill-opacity="0.64"/>
+<use href="#c" x="468" y="228" fill="#24d2ee" fill-opacity="0.66"/>
+<use href="#c" x="480" y="228" fill="#a18ef9" fill-opacity="0.47"/>
+<use href="#c" x="492" y="228" fill="#60b2f4" fill-opacity="0.64"/>
+<use href="#c" x="504" y="228" fill="#34c9f0" fill-opacity="0.56"/>
+<use href="#c" x="516" y="228" fill="#44c1f1" fill-opacity="0.81"/>
+<use href="#c" x="528" y="228" fill="#8b9af7" fill-opacity="0.52"/>
+<use href="#c" x="540" y="228" fill="#9a92f9" fill-opacity="0.50"/>
+<use href="#c" x="552" y="228" fill="#60b2f4" fill-opacity="0.92"/>
+<use href="#c" x="564" y="228" fill="#889cf7" fill-opacity="0.81"/>
+<use href="#c" x="576" y="228" fill="#61b1f4" fill-opacity="0.58"/>
+<use href="#c" x="588" y="228" fill="#2fccef" fill-opacity="0.64"/>
+<use href="#c" x="600" y="228" fill="#1e293b"/>
+<use href="#c" x="612" y="228" fill="#1e293b"/>
+<use href="#c" x="624" y="228" fill="#1e293b"/>
+<use href="#c" x="636" y="228" fill="#1e293b"/>
+<use href="#c" x="648" y="228" fill="#1e293b"/>
+<use href="#c" x="660" y="228" fill="#1e293b"/>
+<use href="#c" x="672" y="228" fill="#1e293b"/>
+<use href="#c" x="684" y="228" fill="#1e293b"/>
+<use href="#c" x="696" y="228" fill="#1e293b"/>
+<use href="#c" x="708" y="228" fill="#1e293b"/>
+<use href="#c" x="720" y="228" fill="#1e293b"/>
+<use href="#c" x="732" y="228" fill="#1e293b"/>
+<use href="#c" x="744" y="228" fill="#1e293b"/>
+<use href="#c" x="756" y="228" fill="#1e293b"/>
+<use href="#c" x="768" y="228" fill="#1e293b"/>
+<use href="#c" x="780" y="228" fill="#1e293b"/>
+<use href="#c" x="792" y="228" fill="#1e293b"/>
+<use href="#c" x="804" y="228" fill="#1e293b"/>
+<use href="#c" x="816" y="228" fill="#1e293b"/>
+<use href="#c" x="828" y="228" fill="#1e293b"/>
+<use href="#c" x="840" y="228" fill="#1e293b"/>
+<use href="#c" x="852" y="228" fill="#1e293b"/>
+<use href="#c" x="864" y="228" fill="#1e293b"/>
+<use href="#c" x="876" y="228" fill="#1e293b"/>
+<use href="#c" x="120" y="242" fill="#52b9f2" fill-opacity="0.65" stroke="#ffffff" stroke-width="1.6"/>
+<use href="#c" x="132" y="242" fill="#6fa9f5" fill-opacity="0.46"/>
+<use href="#c" x="144" y="242" fill="#9197f8" fill-opacity="0.87"/>
+<use href="#c" x="156" y="242" fill="#8e99f8" fill-opacity="0.88"/>
+<use href="#c" x="168" y="242" fill="#5db3f3" fill-opacity="0.99"/>
+<use href="#c" x="180" y="242" fill="#7aa4f6" fill-opacity="0.82"/>
+<use href="#c" x="192" y="242" fill="#52b9f2" fill-opacity="0.78"/>
+<use href="#c" x="204" y="242" fill="#a78bfa" fill-opacity="0.59"/>
+<use href="#c" x="216" y="242" fill="#1e293b"/>
+<use href="#c" x="228" y="242" fill="#889cf7" fill-opacity="0.93"/>
+<use href="#c" x="240" y="242" fill="#29cfef" fill-opacity="0.64"/>
+<use href="#c" x="252" y="242" fill="#50baf2" fill-opacity="0.48"/>
+<use href="#c" x="264" y="242" fill="#35c9f0" fill-opacity="0.46"/>
+<use href="#c" x="276" y="242" fill="#8e98f8" fill-opacity="0.88"/>
+<use href="#c" x="288" y="242" fill="#40c3f1" fill-opacity="0.49"/>
+<use href="#c" x="300" y="242" fill="#35c9f0" fill-opacity="0.69"/>
+<use href="#c" x="312" y="242" fill="#a08ff9" fill-opacity="0.95"/>
+<use href="#c" x="324" y="242" fill="#8d99f8" fill-opacity="0.86"/>
+<use href="#c" x="336" y="242" fill="#a08ff9" fill-opacity="0.45"/>
+<use href="#c" x="348" y="242" fill="#61b1f4" fill-opacity="0.48"/>
+<use href="#c" x="360" y="242" fill="#71a8f5" fill-opacity="0.99"/>
+<use href="#c" x="372" y="242" fill="#54b8f2" fill-opacity="0.88"/>
+<use href="#c" x="384" y="242" fill="#44c1f1" fill-opacity="0.55"/>
+<use href="#c" x="396" y="242" fill="#9794f9" fill-opacity="0.53"/>
+<use href="#c" x="408" y="242" fill="#55b7f3" fill-opacity="0.89"/>
+<use href="#c" x="420" y="242" fill="#a38dfa" fill-opacity="0.69"/>
+<use href="#c" x="432" y="242" fill="#28d0ef" fill-opacity="0.52"/>
+<use href="#c" x="444" y="242" fill="#76a6f6" fill-opacity="0.72"/>
+<use href="#c" x="456" y="242" fill="#45c0f1" fill-opacity="0.85"/>
+<use href="#c" x="468" y="242" fill="#9097f8" fill-opacity="0.48"/>
+<use href="#c" x="480" y="242" fill="#59b5f3" fill-opacity="0.67"/>
+<use href="#c" x="492" y="242" fill="#5cb4f3" fill-opacity="0.55"/>
+<use href="#c" x="504" y="242" fill="#4bbdf2" fill-opacity="0.69"/>
+<use href="#c" x="516" y="242" fill="#3dc5f0" fill-opacity="0.76"/>
+<use href="#c" x="528" y="242" fill="#2bceef" fill-opacity="0.58"/>
+<use href="#c" x="540" y="242" fill="#9992f9" fill-opacity="0.59"/>
+<use href="#c" x="552" y="242" fill="#9a92f9" fill-opacity="0.49"/>
+<use href="#c" x="564" y="242" fill="#66aef4" fill-opacity="0.72"/>
+<use href="#c" x="576" y="242" fill="#69acf4" fill-opacity="0.85"/>
+<use href="#c" x="588" y="242" fill="#9396f8" fill-opacity="0.80"/>
+<use href="#c" x="600" y="242" fill="#1e293b"/>
+<use href="#c" x="612" y="242" fill="#1e293b"/>
+<use href="#c" x="624" y="242" fill="#1e293b"/>
+<use href="#c" x="636" y="242" fill="#1e293b"/>
+<use href="#c" x="648" y="242" fill="#1e293b"/>
+<use href="#c" x="660" y="242" fill="#1e293b"/>
+<use href="#c" x="672" y="242" fill="#1e293b"/>
+<use href="#c" x="684" y="242" fill="#1e293b"/>
+<use href="#c" x="696" y="242" fill="#1e293b"/>
+<use href="#c" x="708" y="242" fill="#1e293b"/>
+<use href="#c" x="720" y="242" fill="#1e293b"/>
+<use href="#c" x="732" y="242" fill="#1e293b"/>
+<use href="#c" x="744" y="242" fill="#1e293b"/>
+<use href="#c" x="756" y="242" fill="#1e293b"/>
+<use href="#c" x="768" y="242" fill="#1e293b"/>
+<use href="#c" x="780" y="242" fill="#1e293b"/>
+<use href="#c" x="792" y="242" fill="#1e293b"/>
+<use href="#c" x="804" y="242" fill="#1e293b"/>
+<use href="#c" x="816" y="242" fill="#1e293b"/>
+<use href="#c" x="828" y="242" fill="#1e293b"/>
+<use href="#c" x="840" y="242" fill="#1e293b"/>
+<use href="#c" x="852" y="242" fill="#1e293b"/>
+<use href="#c" x="864" y="242" fill="#1e293b"/>
+<use href="#c" x="876" y="242" fill="#1e293b"/>
+<use href="#c" x="120" y="256" fill="#70a9f5" fill-opacity="0.60" stroke="#ffffff" stroke-width="1.6"/>
+<use href="#c" x="132" y="256" fill="#a38dfa" fill-opacity="0.59"/>
+<use href="#c" x="144" y="256" fill="#63b0f4" fill-opacity="0.51"/>
+<use href="#c" x="156" y="256" fill="#879cf7" fill-opacity="0.80"/>
+<use href="#c" x="168" y="256" fill="#80a0f6" fill-opacity="0.75"/>
+<use href="#c" x="180" y="256" fill="#849ef7" fill-opacity="0.81"/>
+<use href="#c" x="192" y="256" fill="#63b0f4" fill-opacity="0.51"/>
+<use href="#c" x="204" y="256" fill="#7da2f6" fill-opacity="0.52"/>
+<use href="#c" x="216" y="256" fill="#1e293b"/>
+<use href="#c" x="228" y="256" fill="#2acfef" fill-opacity="0.96"/>
+<use href="#c" x="240" y="256" fill="#4fbaf2" fill-opacity="0.96"/>
+<use href="#c" x="252" y="256" fill="#9296f8" fill-opacity="0.49"/>
+<use href="#c" x="264" y="256" fill="#3cc5f0" fill-opacity="0.57"/>
+<use href="#c" x="276" y="256" fill="#43c1f1" fill-opacity="0.68"/>
+<use href="#c" x="288" y="256" fill="#50baf2" fill-opacity="0.56"/>
+<use href="#c" x="300" y="256" fill="#899bf7" fill-opacity="0.96"/>
+<use href="#c" x="312" y="256" fill="#839ef7" fill-opacity="0.53"/>
+<use href="#c" x="324" y="256" fill="#3bc6f0" fill-opacity="0.62"/>
+<use href="#c" x="336" y="256" fill="#38c7f0" fill-opacity="0.58"/>
+<use href="#c" x="348" y="256" fill="#3ec4f1" fill-opacity="0.86"/>
+<use href="#c" x="360" y="256" fill="#9495f8" fill-opacity="0.71"/>
+<use href="#c" x="372" y="256" fill="#54b8f3" fill-opacity="0.46"/>
+<use href="#c" x="384" y="256" fill="#9098f8" fill-opacity="0.50"/>
+<use href="#c" x="396" y="256" fill="#73a7f5" fill-opacity="0.79"/>
+<use href="#c" x="408" y="256" fill="#8e99f8" fill-opacity="0.49"/>
+<use href="#c" x="420" y="256" fill="#4abdf2" fill-opacity="0.53"/>
+<use href="#c" x="432" y="256" fill="#5cb4f3" fill-opacity="0.84"/>
+<use href="#c" x="444" y="256" fill="#8c9af8" fill-opacity="0.94"/>
+<use href="#c" x="456" y="256" fill="#6dabf5" fill-opacity="0.78"/>
+<use href="#c" x="468" y="256" fill="#4cbcf2" fill-opacity="0.92"/>
+<use href="#c" x="480" y="256" fill="#9b91f9" fill-opacity="0.51"/>
+<use href="#c" x="492" y="256" fill="#5fb2f4" fill-opacity="0.90"/>
+<use href="#c" x="504" y="256" fill="#48bef1" fill-opacity="0.88"/>
+<use href="#c" x="516" y="256" fill="#50baf2" fill-opacity="0.49"/>
+<use href="#c" x="528" y="256" fill="#67aef4" fill-opacity="0.89"/>
+<use href="#c" x="540" y="256" fill="#56b7f3" fill-opacity="0.87"/>
+<use href="#c" x="552" y="256" fill="#2bceef" fill-opacity="0.80"/>
+<use href="#c" x="564" y="256" fill="#6cabf5" fill-opacity="0.62"/>
+<use href="#c" x="576" y="256" fill="#9f8ff9" fill-opacity="0.51"/>
+<use href="#c" x="588" y="256" fill="#5db3f3" fill-opacity="0.60"/>
+<use href="#c" x="600" y="256" fill="#1e293b"/>
+<use href="#c" x="612" y="256" fill="#1e293b"/>
+<use href="#c" x="624" y="256" fill="#1e293b"/>
+<use href="#c" x="636" y="256" fill="#1e293b"/>
+<use href="#c" x="648" y="256" fill="#1e293b"/>
+<use href="#c" x="660" y="256" fill="#1e293b"/>
+<use href="#c" x="672" y="256" fill="#1e293b"/>
+<use href="#c" x="684" y="256" fill="#1e293b"/>
+<use href="#c" x="696" y="256" fill="#1e293b"/>
+<use href="#c" x="708" y="256" fill="#1e293b"/>
+<use href="#c" x="720" y="256" fill="#1e293b"/>
+<use href="#c" x="732" y="256" fill="#1e293b"/>
+<use href="#c" x="744" y="256" fill="#1e293b"/>
+<use href="#c" x="756" y="256" fill="#1e293b"/>
+<use href="#c" x="768" y="256" fill="#1e293b"/>
+<use href="#c" x="780" y="256" fill="#1e293b"/>
+<use href="#c" x="792" y="256" fill="#1e293b"/>
+<use href="#c" x="804" y="256" fill="#1e293b"/>
+<use href="#c" x="816" y="256" fill="#1e293b"/>
+<use href="#c" x="828" y="256" fill="#1e293b"/>
+<use href="#c" x="840" y="256" fill="#1e293b"/>
+<use href="#c" x="852" y="256" fill="#1e293b"/>
+<use href="#c" x="864" y="256" fill="#1e293b"/>
+<use href="#c" x="876" y="256" fill="#1e293b"/>
+<use href="#c" x="120" y="270" fill="#5fb2f4" fill-opacity="0.69" stroke="#ffffff" stroke-width="1.6"/>
+<use href="#c" x="132" y="270" fill="#a28efa" fill-opacity="0.56"/>
+<use href="#c" x="144" y="270" fill="#5fb2f3" fill-opacity="0.88"/>
+<use href="#c" x="156" y="270" fill="#40c3f1" fill-opacity="0.95"/>
+<use href="#c" x="168" y="270" fill="#a28efa" fill-opacity="0.55"/>
+<use href="#c" x="180" y="270" fill="#a58cfa" fill-opacity="0.61"/>
+<use href="#c" x="192" y="270" fill="#44c0f1" fill-opacity="0.54"/>
+<use href="#c" x="204" y="270" fill="#35c9f0" fill-opacity="0.91"/>
+<use href="#c" x="216" y="270" fill="#1e293b"/>
+<use href="#c" x="228" y="270" fill="#64aff4" fill-opacity="0.94"/>
+<use href="#c" x="240" y="270" fill="#a58cfa" fill-opacity="0.46"/>
+<use href="#c" x="252" y="270" fill="#56b7f3" fill-opacity="0.52"/>
+<use href="#c" x="264" y="270" fill="#70a9f5" fill-opacity="0.58"/>
+<use href="#c" x="276" y="270" fill="#40c3f1" fill-opacity="0.83"/>
+<use href="#c" x="288" y="270" fill="#64aff4" fill-opacity="1.00"/>
+<use href="#c" x="300" y="270" fill="#3dc4f0" fill-opacity="0.89"/>
+<use href="#c" x="312" y="270" fill="#3ec4f1" fill-opacity="0.92"/>
+<use href="#c" x="324" y="270" fill="#4fbbf2" fill-opacity="0.81"/>
+<use href="#c" x="336" y="270" fill="#3fc3f1" fill-opacity="0.75"/>
+<use href="#c" x="348" y="270" fill="#9694f8" fill-opacity="0.86"/>
+<use href="#c" x="360" y="270" fill="#59b5f3" fill-opacity="0.83"/>
+<use href="#c" x="372" y="270" fill="#39c7f0" fill-opacity="0.56"/>
+<use href="#c" x="384" y="270" fill="#38c7f0" fill-opacity="0.47"/>
+<use href="#c" x="396" y="270" fill="#a58cfa" fill-opacity="0.85"/>
+<use href="#c" x="408" y="270" fill="#54b8f3" fill-opacity="0.83"/>
+<use href="#c" x="420" y="270" fill="#3dc4f0" fill-opacity="0.78"/>
+<use href="#c" x="432" y="270" fill="#35c9f0" fill-opacity="0.77"/>
+<use href="#c" x="444" y="270" fill="#35c9f0" fill-opacity="0.89"/>
+<use href="#c" x="456" y="270" fill="#9296f8" fill-opacity="0.87"/>
+<use href="#c" x="468" y="270" fill="#36c8f0" fill-opacity="0.55"/>
+<use href="#c" x="480" y="270" fill="#a28efa" fill-opacity="0.87"/>
+<use href="#c" x="492" y="270" fill="#4abdf2" fill-opacity="0.73"/>
+<use href="#c" x="504" y="270" fill="#7ba3f6" fill-opacity="0.64"/>
+<use href="#c" x="516" y="270" fill="#32cbef" fill-opacity="0.52"/>
+<use href="#c" x="528" y="270" fill="#75a6f5" fill-opacity="0.75"/>
+<use href="#c" x="540" y="270" fill="#29cfef" fill-opacity="0.60"/>
+<use href="#c" x="552" y="270" fill="#64aff4" fill-opacity="0.78"/>
+<use href="#c" x="564" y="270" fill="#22d3ee" fill-opacity="0.50"/>
+<use href="#c" x="576" y="270" fill="#a28efa" fill-opacity="0.89"/>
+<use href="#c" x="588" y="270" fill="#43c1f1" fill-opacity="0.52"/>
+<use href="#c" x="600" y="270" fill="#1e293b"/>
+<use href="#c" x="612" y="270" fill="#1e293b"/>
+<use href="#c" x="624" y="270" fill="#1e293b"/>
+<use href="#c" x="636" y="270" fill="#1e293b"/>
+<use href="#c" x="648" y="270" fill="#1e293b"/>
+<use href="#c" x="660" y="270" fill="#1e293b"/>
+<use href="#c" x="672" y="270" fill="#1e293b"/>
+<use href="#c" x="684" y="270" fill="#1e293b"/>
+<use href="#c" x="696" y="270" fill="#1e293b"/>
+<use href="#c" x="708" y="270" fill="#1e293b"/>
+<use href="#c" x="720" y="270" fill="#1e293b"/>
+<use href="#c" x="732" y="270" fill="#1e293b"/>
+<use href="#c" x="744" y="270" fill="#1e293b"/>
+<use href="#c" x="756" y="270" fill="#1e293b"/>
+<use href="#c" x="768" y="270" fill="#1e293b"/>
+<use href="#c" x="780" y="270" fill="#1e293b"/>
+<use href="#c" x="792" y="270" fill="#1e293b"/>
+<use href="#c" x="804" y="270" fill="#1e293b"/>
+<use href="#c" x="816" y="270" fill="#1e293b"/>
+<use href="#c" x="828" y="270" fill="#1e293b"/>
+<use href="#c" x="840" y="270" fill="#1e293b"/>
+<use href="#c" x="852" y="270" fill="#1e293b"/>
+<use href="#c" x="864" y="270" fill="#1e293b"/>
+<use href="#c" x="876" y="270" fill="#1e293b"/>
+<use href="#c" x="120" y="290" fill="#fbbf24"/>
+<use href="#c" x="132" y="290" fill="#fbbf24"/>
+<use href="#c" x="144" y="290" fill="#fbbf24"/>
+<use href="#c" x="156" y="290" fill="#fbbf24"/>
+<use href="#c" x="168" y="290" fill="#fbbf24"/>
+<use href="#c" x="180" y="290" fill="#fbbf24"/>
+<use href="#c" x="192" y="290" fill="#fbbf24"/>
+<use href="#c" x="204" y="290" fill="#fbbf24"/>
+<use href="#c" x="216" y="290" fill="#1e293b"/>
+<use href="#c" x="228" y="290" fill="#1e293b"/>
+<use href="#c" x="240" y="290" fill="#1e293b"/>
+<use href="#c" x="252" y="290" fill="#1e293b"/>
+<use href="#c" x="264" y="290" fill="#1e293b"/>
+<use href="#c" x="276" y="290" fill="#1e293b"/>
+<use href="#c" x="288" y="290" fill="#1e293b"/>
+<use href="#c" x="300" y="290" fill="#34d399"/>
+<use href="#c" x="312" y="290" fill="#1e293b"/>
+<use href="#c" x="324" y="290" fill="#1e293b"/>
+<use href="#c" x="336" y="290" fill="#1e293b"/>
+<use href="#c" x="348" y="290" fill="#1e293b"/>
+<use href="#c" x="360" y="290" fill="#1e293b"/>
+<use href="#c" x="372" y="290" fill="#1e293b"/>
+<use href="#c" x="384" y="290" fill="#1e293b"/>
+<use href="#c" x="396" y="290" fill="#34d399"/>
+<use href="#c" x="408" y="290" fill="#1e293b"/>
+<use href="#c" x="420" y="290" fill="#1e293b"/>
+<use href="#c" x="432" y="290" fill="#1e293b"/>
+<use href="#c" x="444" y="290" fill="#1e293b"/>
+<use href="#c" x="456" y="290" fill="#1e293b"/>
+<use href="#c" x="468" y="290" fill="#1e293b"/>
+<use href="#c" x="480" y="290" fill="#1e293b"/>
+<use href="#c" x="492" y="290" fill="#34d399"/>
+<use href="#c" x="504" y="290" fill="#1e293b"/>
+<use href="#c" x="516" y="290" fill="#1e293b"/>
+<use href="#c" x="528" y="290" fill="#1e293b"/>
+<use href="#c" x="540" y="290" fill="#1e293b"/>
+<use href="#c" x="552" y="290" fill="#1e293b"/>
+<use href="#c" x="564" y="290" fill="#1e293b"/>
+<use href="#c" x="576" y="290" fill="#1e293b"/>
+<use href="#c" x="588" y="290" fill="#1e293b"/>
+<use href="#c" x="600" y="290" fill="#1e293b"/>
+<use href="#c" x="612" y="290" fill="#1e293b"/>
+<use href="#c" x="624" y="290" fill="#1e293b"/>
+<use href="#c" x="636" y="290" fill="#1e293b"/>
+<use href="#c" x="648" y="290" fill="#1e293b"/>
+<use href="#c" x="660" y="290" fill="#1e293b"/>
+<use href="#c" x="672" y="290" fill="#1e293b"/>
+<use href="#c" x="684" y="290" fill="#1e293b"/>
+<use href="#c" x="696" y="290" fill="#1e293b"/>
+<use href="#c" x="708" y="290" fill="#1e293b"/>
+<use href="#c" x="720" y="290" fill="#1e293b"/>
+<use href="#c" x="732" y="290" fill="#1e293b"/>
+<use href="#c" x="744" y="290" fill="#1e293b"/>
+<use href="#c" x="756" y="290" fill="#1e293b"/>
+<use href="#c" x="768" y="290" fill="#1e293b"/>
+<use href="#c" x="780" y="290" fill="#1e293b"/>
+<use href="#c" x="792" y="290" fill="#1e293b"/>
+<use href="#c" x="804" y="290" fill="#1e293b"/>
+<use href="#c" x="816" y="290" fill="#1e293b"/>
+<use href="#c" x="828" y="290" fill="#1e293b"/>
+<use href="#c" x="840" y="290" fill="#1e293b"/>
+<use href="#c" x="852" y="290" fill="#1e293b"/>
+<use href="#c" x="864" y="290" fill="#1e293b"/>
+<use href="#c" x="876" y="290" fill="#1e293b"/>
+<use href="#c" x="120" y="304" fill="#fbbf24"/>
+<use href="#c" x="132" y="304" fill="#fbbf24"/>
+<use href="#c" x="144" y="304" fill="#fbbf24"/>
+<use href="#c" x="156" y="304" fill="#fbbf24"/>
+<use href="#c" x="168" y="304" fill="#fbbf24"/>
+<use href="#c" x="180" y="304" fill="#fbbf24"/>
+<use href="#c" x="192" y="304" fill="#fbbf24"/>
+<use href="#c" x="204" y="304" fill="#fbbf24"/>
+<use href="#c" x="216" y="304" fill="#1e293b"/>
+<use href="#c" x="228" y="304" fill="#1e293b"/>
+<use href="#c" x="240" y="304" fill="#1e293b"/>
+<use href="#c" x="252" y="304" fill="#1e293b"/>
+<use href="#c" x="264" y="304" fill="#1e293b"/>
+<use href="#c" x="276" y="304" fill="#1e293b"/>
+<use href="#c" x="288" y="304" fill="#1e293b"/>
+<use href="#c" x="300" y="304" fill="#34d399"/>
+<use href="#c" x="312" y="304" fill="#1e293b"/>
+<use href="#c" x="324" y="304" fill="#1e293b"/>
+<use href="#c" x="336" y="304" fill="#1e293b"/>
+<use href="#c" x="348" y="304" fill="#1e293b"/>
+<use href="#c" x="360" y="304" fill="#1e293b"/>
+<use href="#c" x="372" y="304" fill="#1e293b"/>
+<use href="#c" x="384" y="304" fill="#1e293b"/>
+<use href="#c" x="396" y="304" fill="#34d399"/>
+<use href="#c" x="408" y="304" fill="#1e293b"/>
+<use href="#c" x="420" y="304" fill="#1e293b"/>
+<use href="#c" x="432" y="304" fill="#1e293b"/>
+<use href="#c" x="444" y="304" fill="#1e293b"/>
+<use href="#c" x="456" y="304" fill="#1e293b"/>
+<use href="#c" x="468" y="304" fill="#1e293b"/>
+<use href="#c" x="480" y="304" fill="#1e293b"/>
+<use href="#c" x="492" y="304" fill="#34d399"/>
+<use href="#c" x="504" y="304" fill="#1e293b"/>
+<use href="#c" x="516" y="304" fill="#1e293b"/>
+<use href="#c" x="528" y="304" fill="#1e293b"/>
+<use href="#c" x="540" y="304" fill="#1e293b"/>
+<use href="#c" x="552" y="304" fill="#1e293b"/>
+<use href="#c" x="564" y="304" fill="#1e293b"/>
+<use href="#c" x="576" y="304" fill="#1e293b"/>
+<use href="#c" x="588" y="304" fill="#1e293b"/>
+<use href="#c" x="600" y="304" fill="#1e293b"/>
+<use href="#c" x="612" y="304" fill="#1e293b"/>
+<use href="#c" x="624" y="304" fill="#1e293b"/>
+<use href="#c" x="636" y="304" fill="#1e293b"/>
+<use href="#c" x="648" y="304" fill="#1e293b"/>
+<use href="#c" x="660" y="304" fill="#1e293b"/>
+<use href="#c" x="672" y="304" fill="#1e293b"/>
+<use href="#c" x="684" y="304" fill="#1e293b"/>
+<use href="#c" x="696" y="304" fill="#1e293b"/>
+<use href="#c" x="708" y="304" fill="#1e293b"/>
+<use href="#c" x="720" y="304" fill="#1e293b"/>
+<use href="#c" x="732" y="304" fill="#1e293b"/>
+<use href="#c" x="744" y="304" fill="#1e293b"/>
+<use href="#c" x="756" y="304" fill="#1e293b"/>
+<use href="#c" x="768" y="304" fill="#1e293b"/>
+<use href="#c" x="780" y="304" fill="#1e293b"/>
+<use href="#c" x="792" y="304" fill="#1e293b"/>
+<use href="#c" x="804" y="304" fill="#1e293b"/>
+<use href="#c" x="816" y="304" fill="#1e293b"/>
+<use href="#c" x="828" y="304" fill="#1e293b"/>
+<use href="#c" x="840" y="304" fill="#1e293b"/>
+<use href="#c" x="852" y="304" fill="#1e293b"/>
+<use href="#c" x="864" y="304" fill="#1e293b"/>
+<use href="#c" x="876" y="304" fill="#1e293b"/>
+<use href="#c" x="120" y="318" fill="#fbbf24"/>
+<use href="#c" x="132" y="318" fill="#fbbf24"/>
+<use href="#c" x="144" y="318" fill="#fbbf24"/>
+<use href="#c" x="156" y="318" fill="#fbbf24"/>
+<use href="#c" x="168" y="318" fill="#fbbf24"/>
+<use href="#c" x="180" y="318" fill="#fbbf24"/>
+<use href="#c" x="192" y="318" fill="#fbbf24"/>
+<use href="#c" x="204" y="318" fill="#fbbf24"/>
+<use href="#c" x="216" y="318" fill="#1e293b"/>
+<use href="#c" x="228" y="318" fill="#1e293b"/>
+<use href="#c" x="240" y="318" fill="#1e293b"/>
+<use href="#c" x="252" y="318" fill="#1e293b"/>
+<use href="#c" x="264" y="318" fill="#1e293b"/>
+<use href="#c" x="276" y="318" fill="#1e293b"/>
+<use href="#c" x="288" y="318" fill="#1e293b"/>
+<use href="#c" x="300" y="318" fill="#34d399"/>
+<use href="#c" x="312" y="318" fill="#1e293b"/>
+<use href="#c" x="324" y="318" fill="#1e293b"/>
+<use href="#c" x="336" y="318" fill="#1e293b"/>
+<use href="#c" x="348" y="318" fill="#1e293b"/>
+<use href="#c" x="360" y="318" fill="#1e293b"/>
+<use href="#c" x="372" y="318" fill="#1e293b"/>
+<use href="#c" x="384" y="318" fill="#1e293b"/>
+<use href="#c" x="396" y="318" fill="#34d399"/>
+<use href="#c" x="408" y="318" fill="#1e293b"/>
+<use href="#c" x="420" y="318" fill="#1e293b"/>
+<use href="#c" x="432" y="318" fill="#1e293b"/>
+<use href="#c" x="444" y="318" fill="#1e293b"/>
+<use href="#c" x="456" y="318" fill="#1e293b"/>
+<use href="#c" x="468" y="318" fill="#1e293b"/>
+<use href="#c" x="480" y="318" fill="#1e293b"/>
+<use href="#c" x="492" y="318" fill="#34d399"/>
+<use href="#c" x="504" y="318" fill="#1e293b"/>
+<use href="#c" x="516" y="318" fill="#1e293b"/>
+<use href="#c" x="528" y="318" fill="#1e293b"/>
+<use href="#c" x="540" y="318" fill="#1e293b"/>
+<use href="#c" x="552" y="318" fill="#1e293b"/>
+<use href="#c" x="564" y="318" fill="#1e293b"/>
+<use href="#c" x="576" y="318" fill="#1e293b"/>
+<use href="#c" x="588" y="318" fill="#1e293b"/>
+<use href="#c" x="600" y="318" fill="#1e293b"/>
+<use href="#c" x="612" y="318" fill="#1e293b"/>
+<use href="#c" x="624" y="318" fill="#1e293b"/>
+<use href="#c" x="636" y="318" fill="#1e293b"/>
+<use href="#c" x="648" y="318" fill="#1e293b"/>
+<use href="#c" x="660" y="318" fill="#1e293b"/>
+<use href="#c" x="672" y="318" fill="#1e293b"/>
+<use href="#c" x="684" y="318" fill="#1e293b"/>
+<use href="#c" x="696" y="318" fill="#1e293b"/>
+<use href="#c" x="708" y="318" fill="#1e293b"/>
+<use href="#c" x="720" y="318" fill="#1e293b"/>
+<use href="#c" x="732" y="318" fill="#1e293b"/>
+<use href="#c" x="744" y="318" fill="#1e293b"/>
+<use href="#c" x="756" y="318" fill="#1e293b"/>
+<use href="#c" x="768" y="318" fill="#1e293b"/>
+<use href="#c" x="780" y="318" fill="#1e293b"/>
+<use href="#c" x="792" y="318" fill="#1e293b"/>
+<use href="#c" x="804" y="318" fill="#1e293b"/>
+<use href="#c" x="816" y="318" fill="#1e293b"/>
+<use href="#c" x="828" y="318" fill="#1e293b"/>
+<use href="#c" x="840" y="318" fill="#1e293b"/>
+<use href="#c" x="852" y="318" fill="#1e293b"/>
+<use href="#c" x="864" y="318" fill="#1e293b"/>
+<use href="#c" x="876" y="318" fill="#1e293b"/>
+<use href="#c" x="120" y="332" fill="#fbbf24"/>
+<use href="#c" x="132" y="332" fill="#fbbf24"/>
+<use href="#c" x="144" y="332" fill="#fbbf24"/>
+<use href="#c" x="156" y="332" fill="#fbbf24"/>
+<use href="#c" x="168" y="332" fill="#fbbf24"/>
+<use href="#c" x="180" y="332" fill="#fbbf24"/>
+<use href="#c" x="192" y="332" fill="#fbbf24"/>
+<use href="#c" x="204" y="332" fill="#fbbf24"/>
+<use href="#c" x="216" y="332" fill="#1e293b"/>
+<use href="#c" x="228" y="332" fill="#1e293b"/>
+<use href="#c" x="240" y="332" fill="#1e293b"/>
+<use href="#c" x="252" y="332" fill="#1e293b"/>
+<use href="#c" x="264" y="332" fill="#1e293b"/>
+<use href="#c" x="276" y="332" fill="#1e293b"/>
+<use href="#c" x="288" y="332" fill="#1e293b"/>
+<use href="#c" x="300" y="332" fill="#34d399"/>
+<use href="#c" x="312" y="332" fill="#1e293b"/>
+<use href="#c" x="324" y="332" fill="#1e293b"/>
+<use href="#c" x="336" y="332" fill="#1e293b"/>
+<use href="#c" x="348" y="332" fill="#1e293b"/>
+<use href="#c" x="360" y="332" fill="#1e293b"/>
+<use href="#c" x="372" y="332" fill="#1e293b"/>
+<use href="#c" x="384" y="332" fill="#1e293b"/>
+<use href="#c" x="396" y="332" fill="#34d399"/>
+<use href="#c" x="408" y="332" fill="#1e293b"/>
+<use href="#c" x="420" y="332" fill="#1e293b"/>
+<use href="#c" x="432" y="332" fill="#1e293b"/>
+<use href="#c" x="444" y="332" fill="#1e293b"/>
+<use href="#c" x="456" y="332" fill="#1e293b"/>
+<use href="#c" x="468" y="332" fill="#1e293b"/>
+<use href="#c" x="480" y="332" fill="#1e293b"/>
+<use href="#c" x="492" y="332" fill="#34d399"/>
+<use href="#c" x="504" y="332" fill="#1e293b"/>
+<use href="#c" x="516" y="332" fill="#1e293b"/>
+<use href="#c" x="528" y="332" fill="#1e293b"/>
+<use href="#c" x="540" y="332" fill="#1e293b"/>
+<use href="#c" x="552" y="332" fill="#1e293b"/>
+<use href="#c" x="564" y="332" fill="#1e293b"/>
+<use href="#c" x="576" y="332" fill="#1e293b"/>
+<use href="#c" x="588" y="332" fill="#1e293b"/>
+<use href="#c" x="600" y="332" fill="#1e293b"/>
+<use href="#c" x="612" y="332" fill="#1e293b"/>
+<use href="#c" x="624" y="332" fill="#1e293b"/>
+<use href="#c" x="636" y="332" fill="#1e293b"/>
+<use href="#c" x="648" y="332" fill="#1e293b"/>
+<use href="#c" x="660" y="332" fill="#1e293b"/>
+<use href="#c" x="672" y="332" fill="#1e293b"/>
+<use href="#c" x="684" y="332" fill="#1e293b"/>
+<use href="#c" x="696" y="332" fill="#1e293b"/>
+<use href="#c" x="708" y="332" fill="#1e293b"/>
+<use href="#c" x="720" y="332" fill="#1e293b"/>
+<use href="#c" x="732" y="332" fill="#1e293b"/>
+<use href="#c" x="744" y="332" fill="#1e293b"/>
+<use href="#c" x="756" y="332" fill="#1e293b"/>
+<use href="#c" x="768" y="332" fill="#1e293b"/>
+<use href="#c" x="780" y="332" fill="#1e293b"/>
+<use href="#c" x="792" y="332" fill="#1e293b"/>
+<use href="#c" x="804" y="332" fill="#1e293b"/>
+<use href="#c" x="816" y="332" fill="#1e293b"/>
+<use href="#c" x="828" y="332" fill="#1e293b"/>
+<use href="#c" x="840" y="332" fill="#1e293b"/>
+<use href="#c" x="852" y="332" fill="#1e293b"/>
+<use href="#c" x="864" y="332" fill="#1e293b"/>
+<use href="#c" x="876" y="332" fill="#1e293b"/>
+<use href="#c" x="120" y="352" fill="#1e293b"/>
+<use href="#c" x="132" y="352" fill="#1e293b"/>
+<use href="#c" x="144" y="352" fill="#1e293b"/>
+<use href="#c" x="156" y="352" fill="#1e293b"/>
+<use href="#c" x="168" y="352" fill="#1e293b"/>
+<use href="#c" x="180" y="352" fill="#1e293b"/>
+<use href="#c" x="192" y="352" fill="#1e293b"/>
+<use href="#c" x="204" y="352" fill="#1e293b"/>
+<use href="#c" x="216" y="352" fill="#1e293b"/>
+<use href="#c" x="228" y="352" fill="#1e293b"/>
+<use href="#c" x="240" y="352" fill="#1e293b"/>
+<use href="#c" x="252" y="352" fill="#1e293b"/>
+<use href="#c" x="264" y="352" fill="#1e293b"/>
+<use href="#c" x="276" y="352" fill="#1e293b"/>
+<use href="#c" x="288" y="352" fill="#1e293b"/>
+<use href="#c" x="300" y="352" fill="#f8fafc"/>
+<use href="#c" x="312" y="352" fill="#1e293b"/>
+<use href="#c" x="324" y="352" fill="#1e293b"/>
+<use href="#c" x="336" y="352" fill="#1e293b"/>
+<use href="#c" x="348" y="352" fill="#1e293b"/>
+<use href="#c" x="360" y="352" fill="#1e293b"/>
+<use href="#c" x="372" y="352" fill="#1e293b"/>
+<use href="#c" x="384" y="352" fill="#1e293b"/>
+<use href="#c" x="396" y="352" fill="#1e293b" stroke="#34d399" stroke-width="1"/>
+<use href="#c" x="408" y="352" fill="#1e293b"/>
+<use href="#c" x="420" y="352" fill="#1e293b"/>
+<use href="#c" x="432" y="352" fill="#1e293b"/>
+<use href="#c" x="444" y="352" fill="#1e293b"/>
+<use href="#c" x="456" y="352" fill="#1e293b"/>
+<use href="#c" x="468" y="352" fill="#1e293b"/>
+<use href="#c" x="480" y="352" fill="#1e293b"/>
+<use href="#c" x="492" y="352" fill="#f8fafc"/>
+<use href="#c" x="504" y="352" fill="#1e293b"/>
+<use href="#c" x="516" y="352" fill="#1e293b"/>
+<use href="#c" x="528" y="352" fill="#1e293b"/>
+<use href="#c" x="540" y="352" fill="#1e293b"/>
+<use href="#c" x="552" y="352" fill="#1e293b"/>
+<use href="#c" x="564" y="352" fill="#1e293b"/>
+<use href="#c" x="576" y="352" fill="#1e293b"/>
+<use href="#c" x="588" y="352" fill="#1e293b"/>
+<use href="#c" x="600" y="352" fill="#1e293b"/>
+<use href="#c" x="612" y="352" fill="#1e293b"/>
+<use href="#c" x="624" y="352" fill="#1e293b"/>
+<use href="#c" x="636" y="352" fill="#1e293b"/>
+<use href="#c" x="648" y="352" fill="#1e293b"/>
+<use href="#c" x="660" y="352" fill="#1e293b"/>
+<use href="#c" x="672" y="352" fill="#1e293b"/>
+<use href="#c" x="684" y="352" fill="#1e293b"/>
+<use href="#c" x="696" y="352" fill="#1e293b"/>
+<use href="#c" x="708" y="352" fill="#1e293b"/>
+<use href="#c" x="720" y="352" fill="#1e293b"/>
+<use href="#c" x="732" y="352" fill="#1e293b"/>
+<use href="#c" x="744" y="352" fill="#1e293b"/>
+<use href="#c" x="756" y="352" fill="#1e293b"/>
+<use href="#c" x="768" y="352" fill="#1e293b"/>
+<use href="#c" x="780" y="352" fill="#1e293b"/>
+<use href="#c" x="792" y="352" fill="#1e293b"/>
+<use href="#c" x="804" y="352" fill="#1e293b"/>
+<use href="#c" x="816" y="352" fill="#1e293b"/>
+<use href="#c" x="828" y="352" fill="#1e293b"/>
+<use href="#c" x="840" y="352" fill="#1e293b"/>
+<use href="#c" x="852" y="352" fill="#1e293b"/>
+<use href="#c" x="864" y="352" fill="#1e293b"/>
+<use href="#c" x="876" y="352" fill="#1e293b"/>
+<use href="#c" x="120" y="392" fill="#22d3ee"/>
+<use href="#c" x="132" y="392" fill="#22d3ee"/>
+<use href="#c" x="144" y="392" fill="#22d3ee"/>
+<use href="#c" x="156" y="392" fill="#22d3ee"/>
+<use href="#c" x="168" y="392" fill="#22d3ee"/>
+<use href="#c" x="180" y="392" fill="#22d3ee"/>
+<use href="#c" x="192" y="392" fill="#22d3ee"/>
+<use href="#c" x="204" y="392" fill="#1e293b"/>
+<use href="#c" x="216" y="392" fill="#22d3ee"/>
+<use href="#c" x="228" y="392" fill="#22d3ee"/>
+<use href="#c" x="240" y="392" fill="#22d3ee"/>
+<use href="#c" x="252" y="392" fill="#22d3ee"/>
+<use href="#c" x="264" y="392" fill="#22d3ee"/>
+<use href="#c" x="276" y="392" fill="#22d3ee"/>
+<use href="#c" x="288" y="392" fill="#22d3ee"/>
+<use href="#c" x="300" y="392" fill="#1e293b"/>
+<use href="#c" x="312" y="392" fill="#22d3ee"/>
+<use href="#c" x="324" y="392" fill="#22d3ee"/>
+<use href="#c" x="336" y="392" fill="#22d3ee"/>
+<use href="#c" x="348" y="392" fill="#22d3ee"/>
+<use href="#c" x="360" y="392" fill="#22d3ee"/>
+<use href="#c" x="372" y="392" fill="#22d3ee"/>
+<use href="#c" x="384" y="392" fill="#22d3ee"/>
+<use href="#c" x="396" y="392" fill="#1e293b"/>
+<use href="#c" x="408" y="392" fill="#22d3ee"/>
+<use href="#c" x="420" y="392" fill="#22d3ee"/>
+<use href="#c" x="432" y="392" fill="#22d3ee"/>
+<use href="#c" x="444" y="392" fill="#22d3ee"/>
+<use href="#c" x="456" y="392" fill="#22d3ee"/>
+<use href="#c" x="468" y="392" fill="#22d3ee"/>
+<use href="#c" x="480" y="392" fill="#22d3ee"/>
+<use href="#c" x="492" y="392" fill="#1e293b"/>
+<use href="#c" x="504" y="392" fill="#22d3ee"/>
+<use href="#c" x="516" y="392" fill="#22d3ee"/>
+<use href="#c" x="528" y="392" fill="#22d3ee"/>
+<use href="#c" x="540" y="392" fill="#22d3ee"/>
+<use href="#c" x="552" y="392" fill="#22d3ee"/>
+<use href="#c" x="564" y="392" fill="#22d3ee"/>
+<use href="#c" x="576" y="392" fill="#22d3ee"/>
+<use href="#c" x="588" y="392" fill="#1e293b"/>
+<use href="#c" x="600" y="392" fill="#1e293b"/>
+<use href="#c" x="612" y="392" fill="#1e293b"/>
+<use href="#c" x="624" y="392" fill="#1e293b"/>
+<use href="#c" x="636" y="392" fill="#1e293b"/>
+<use href="#c" x="648" y="392" fill="#1e293b"/>
+<use href="#c" x="660" y="392" fill="#1e293b"/>
+<use href="#c" x="672" y="392" fill="#1e293b"/>
+<use href="#c" x="684" y="392" fill="#1e293b"/>
+<use href="#c" x="696" y="392" fill="#1e293b"/>
+<use href="#c" x="708" y="392" fill="#1e293b"/>
+<use href="#c" x="720" y="392" fill="#1e293b"/>
+<use href="#c" x="732" y="392" fill="#1e293b"/>
+<use href="#c" x="744" y="392" fill="#1e293b"/>
+<use href="#c" x="756" y="392" fill="#1e293b"/>
+<use href="#c" x="768" y="392" fill="#1e293b"/>
+<use href="#c" x="780" y="392" fill="#1e293b"/>
+<use href="#c" x="792" y="392" fill="#1e293b"/>
+<use href="#c" x="804" y="392" fill="#1e293b"/>
+<use href="#c" x="816" y="392" fill="#1e293b"/>
+<use href="#c" x="828" y="392" fill="#1e293b"/>
+<use href="#c" x="840" y="392" fill="#1e293b"/>
+<use href="#c" x="852" y="392" fill="#1e293b"/>
+<use href="#c" x="864" y="392" fill="#1e293b"/>
+<use href="#c" x="876" y="392" fill="#1e293b"/>
+<use href="#c" x="120" y="406" fill="#fbbf24"/>
+<use href="#c" x="132" y="406" fill="#1e293b"/>
+<use href="#c" x="144" y="406" fill="#1e293b"/>
+<use href="#c" x="156" y="406" fill="#1e293b"/>
+<use href="#c" x="168" y="406" fill="#1e293b"/>
+<use href="#c" x="180" y="406" fill="#1e293b"/>
+<use href="#c" x="192" y="406" fill="#1e293b"/>
+<use href="#c" x="204" y="406" fill="#1e293b"/>
+<use href="#c" x="216" y="406" fill="#1e293b"/>
+<use href="#c" x="228" y="406" fill="#1e293b"/>
+<use href="#c" x="240" y="406" fill="#1e293b"/>
+<use href="#c" x="252" y="406" fill="#1e293b"/>
+<use href="#c" x="264" y="406" fill="#1e293b"/>
+<use href="#c" x="276" y="406" fill="#1e293b"/>
+<use href="#c" x="288" y="406" fill="#1e293b"/>
+<use href="#c" x="300" y="406" fill="#1e293b"/>
+<use href="#c" x="312" y="406" fill="#1e293b"/>
+<use href="#c" x="324" y="406" fill="#1e293b"/>
+<use href="#c" x="336" y="406" fill="#1e293b"/>
+<use href="#c" x="348" y="406" fill="#1e293b"/>
+<use href="#c" x="360" y="406" fill="#1e293b"/>
+<use href="#c" x="372" y="406" fill="#1e293b"/>
+<use href="#c" x="384" y="406" fill="#1e293b"/>
+<use href="#c" x="396" y="406" fill="#1e293b"/>
+<use href="#c" x="408" y="406" fill="#1e293b"/>
+<use href="#c" x="420" y="406" fill="#1e293b"/>
+<use href="#c" x="432" y="406" fill="#1e293b"/>
+<use href="#c" x="444" y="406" fill="#1e293b"/>
+<use href="#c" x="456" y="406" fill="#1e293b"/>
+<use href="#c" x="468" y="406" fill="#1e293b"/>
+<use href="#c" x="480" y="406" fill="#1e293b"/>
+<use href="#c" x="492" y="406" fill="#1e293b"/>
+<use href="#c" x="504" y="406" fill="#1e293b"/>
+<use href="#c" x="516" y="406" fill="#1e293b"/>
+<use href="#c" x="528" y="406" fill="#1e293b"/>
+<use href="#c" x="540" y="406" fill="#1e293b"/>
+<use href="#c" x="552" y="406" fill="#1e293b"/>
+<use href="#c" x="564" y="406" fill="#1e293b"/>
+<use href="#c" x="576" y="406" fill="#1e293b"/>
+<use href="#c" x="588" y="406" fill="#1e293b"/>
+<use href="#c" x="600" y="406" fill="#1e293b"/>
+<use href="#c" x="612" y="406" fill="#1e293b"/>
+<use href="#c" x="624" y="406" fill="#1e293b"/>
+<use href="#c" x="636" y="406" fill="#1e293b"/>
+<use href="#c" x="648" y="406" fill="#1e293b"/>
+<use href="#c" x="660" y="406" fill="#1e293b"/>
+<use href="#c" x="672" y="406" fill="#1e293b"/>
+<use href="#c" x="684" y="406" fill="#1e293b"/>
+<use href="#c" x="696" y="406" fill="#1e293b"/>
+<use href="#c" x="708" y="406" fill="#1e293b"/>
+<use href="#c" x="720" y="406" fill="#1e293b"/>
+<use href="#c" x="732" y="406" fill="#1e293b"/>
+<use href="#c" x="744" y="406" fill="#1e293b"/>
+<use href="#c" x="756" y="406" fill="#1e293b"/>
+<use href="#c" x="768" y="406" fill="#1e293b"/>
+<use href="#c" x="780" y="406" fill="#1e293b"/>
+<use href="#c" x="792" y="406" fill="#1e293b"/>
+<use href="#c" x="804" y="406" fill="#1e293b"/>
+<use href="#c" x="816" y="406" fill="#1e293b"/>
+<use href="#c" x="828" y="406" fill="#1e293b"/>
+<use href="#c" x="840" y="406" fill="#1e293b"/>
+<use href="#c" x="852" y="406" fill="#1e293b"/>
+<use href="#c" x="864" y="406" fill="#1e293b"/>
+<use href="#c" x="876" y="406" fill="#1e293b"/>
+<use href="#c" x="120" y="420" fill="#fbbf24"/>
+<use href="#c" x="132" y="420" fill="#fbbf24"/>
+<use href="#c" x="144" y="420" fill="#fbbf24"/>
+<use href="#c" x="156" y="420" fill="#fbbf24"/>
+<use href="#c" x="168" y="420" fill="#fbbf24"/>
+<use href="#c" x="180" y="420" fill="#fbbf24"/>
+<use href="#c" x="192" y="420" fill="#fbbf24"/>
+<use href="#c" x="204" y="420" fill="#1e293b"/>
+<use href="#c" x="216" y="420" fill="#1e293b"/>
+<use href="#c" x="228" y="420" fill="#1e293b"/>
+<use href="#c" x="240" y="420" fill="#1e293b"/>
+<use href="#c" x="252" y="420" fill="#1e293b"/>
+<use href="#c" x="264" y="420" fill="#1e293b"/>
+<use href="#c" x="276" y="420" fill="#1e293b"/>
+<use href="#c" x="288" y="420" fill="#1e293b"/>
+<use href="#c" x="300" y="420" fill="#1e293b"/>
+<use href="#c" x="312" y="420" fill="#1e293b"/>
+<use href="#c" x="324" y="420" fill="#1e293b"/>
+<use href="#c" x="336" y="420" fill="#1e293b"/>
+<use href="#c" x="348" y="420" fill="#1e293b"/>
+<use href="#c" x="360" y="420" fill="#1e293b"/>
+<use href="#c" x="372" y="420" fill="#1e293b"/>
+<use href="#c" x="384" y="420" fill="#1e293b"/>
+<use href="#c" x="396" y="420" fill="#1e293b"/>
+<use href="#c" x="408" y="420" fill="#1e293b"/>
+<use href="#c" x="420" y="420" fill="#1e293b"/>
+<use href="#c" x="432" y="420" fill="#1e293b"/>
+<use href="#c" x="444" y="420" fill="#1e293b"/>
+<use href="#c" x="456" y="420" fill="#1e293b"/>
+<use href="#c" x="468" y="420" fill="#1e293b"/>
+<use href="#c" x="480" y="420" fill="#1e293b"/>
+<use href="#c" x="492" y="420" fill="#1e293b"/>
+<use href="#c" x="504" y="420" fill="#1e293b"/>
+<use href="#c" x="516" y="420" fill="#1e293b"/>
+<use href="#c" x="528" y="420" fill="#1e293b"/>
+<use href="#c" x="540" y="420" fill="#1e293b"/>
+<use href="#c" x="552" y="420" fill="#1e293b"/>
+<use href="#c" x="564" y="420" fill="#1e293b"/>
+<use href="#c" x="576" y="420" fill="#1e293b"/>
+<use href="#c" x="588" y="420" fill="#1e293b"/>
+<use href="#c" x="600" y="420" fill="#1e293b"/>
+<use href="#c" x="612" y="420" fill="#1e293b"/>
+<use href="#c" x="624" y="420" fill="#1e293b"/>
+<use href="#c" x="636" y="420" fill="#1e293b"/>
+<use href="#c" x="648" y="420" fill="#1e293b"/>
+<use href="#c" x="660" y="420" fill="#1e293b"/>
+<use href="#c" x="672" y="420" fill="#1e293b"/>
+<use href="#c" x="684" y="420" fill="#1e293b"/>
+<use href="#c" x="696" y="420" fill="#1e293b"/>
+<use href="#c" x="708" y="420" fill="#1e293b"/>
+<use href="#c" x="720" y="420" fill="#1e293b"/>
+<use href="#c" x="732" y="420" fill="#1e293b"/>
+<use href="#c" x="744" y="420" fill="#1e293b"/>
+<use href="#c" x="756" y="420" fill="#1e293b"/>
+<use href="#c" x="768" y="420" fill="#1e293b"/>
+<use href="#c" x="780" y="420" fill="#1e293b"/>
+<use href="#c" x="792" y="420" fill="#1e293b"/>
+<use href="#c" x="804" y="420" fill="#1e293b"/>
+<use href="#c" x="816" y="420" fill="#1e293b"/>
+<use href="#c" x="828" y="420" fill="#1e293b"/>
+<use href="#c" x="840" y="420" fill="#1e293b"/>
+<use href="#c" x="852" y="420" fill="#1e293b"/>
+<use href="#c" x="864" y="420" fill="#1e293b"/>
+<use href="#c" x="876" y="420" fill="#1e293b"/>
+<use href="#c" x="120" y="434" fill="#1e293b"/>
+<use href="#c" x="132" y="434" fill="#1e293b"/>
+<use href="#c" x="144" y="434" fill="#1e293b"/>
+<use href="#c" x="156" y="434" fill="#1e293b"/>
+<use href="#c" x="168" y="434" fill="#1e293b"/>
+<use href="#c" x="180" y="434" fill="#1e293b"/>
+<use href="#c" x="192" y="434" fill="#1e293b"/>
+<use href="#c" x="204" y="434" fill="#34d399"/>
+<use href="#c" x="216" y="434" fill="#1e293b"/>
+<use href="#c" x="228" y="434" fill="#1e293b"/>
+<use href="#c" x="240" y="434" fill="#1e293b"/>
+<use href="#c" x="252" y="434" fill="#1e293b"/>
+<use href="#c" x="264" y="434" fill="#1e293b"/>
+<use href="#c" x="276" y="434" fill="#1e293b"/>
+<use href="#c" x="288" y="434" fill="#1e293b"/>
+<use href="#c" x="300" y="434" fill="#1e293b"/>
+<use href="#c" x="312" y="434" fill="#1e293b"/>
+<use href="#c" x="324" y="434" fill="#1e293b"/>
+<use href="#c" x="336" y="434" fill="#1e293b"/>
+<use href="#c" x="348" y="434" fill="#1e293b"/>
+<use href="#c" x="360" y="434" fill="#1e293b"/>
+<use href="#c" x="372" y="434" fill="#1e293b"/>
+<use href="#c" x="384" y="434" fill="#1e293b"/>
+<use href="#c" x="396" y="434" fill="#1e293b"/>
+<use href="#c" x="408" y="434" fill="#1e293b"/>
+<use href="#c" x="420" y="434" fill="#1e293b"/>
+<use href="#c" x="432" y="434" fill="#1e293b"/>
+<use href="#c" x="444" y="434" fill="#1e293b"/>
+<use href="#c" x="456" y="434" fill="#1e293b"/>
+<use href="#c" x="468" y="434" fill="#1e293b"/>
+<use href="#c" x="480" y="434" fill="#1e293b"/>
+<use href="#c" x="492" y="434" fill="#1e293b"/>
+<use href="#c" x="504" y="434" fill="#1e293b"/>
+<use href="#c" x="516" y="434" fill="#1e293b"/>
+<use href="#c" x="528" y="434" fill="#1e293b"/>
+<use href="#c" x="540" y="434" fill="#1e293b"/>
+<use href="#c" x="552" y="434" fill="#1e293b"/>
+<use href="#c" x="564" y="434" fill="#1e293b"/>
+<use href="#c" x="576" y="434" fill="#1e293b"/>
+<use href="#c" x="588" y="434" fill="#1e293b"/>
+<use href="#c" x="600" y="434" fill="#1e293b"/>
+<use href="#c" x="612" y="434" fill="#1e293b"/>
+<use href="#c" x="624" y="434" fill="#1e293b"/>
+<use href="#c" x="636" y="434" fill="#1e293b"/>
+<use href="#c" x="648" y="434" fill="#1e293b"/>
+<use href="#c" x="660" y="434" fill="#1e293b"/>
+<use href="#c" x="672" y="434" fill="#1e293b"/>
+<use href="#c" x="684" y="434" fill="#1e293b"/>
+<use href="#c" x="696" y="434" fill="#1e293b"/>
+<use href="#c" x="708" y="434" fill="#1e293b"/>
+<use href="#c" x="720" y="434" fill="#1e293b"/>
+<use href="#c" x="732" y="434" fill="#1e293b"/>
+<use href="#c" x="744" y="434" fill="#1e293b"/>
+<use href="#c" x="756" y="434" fill="#1e293b"/>
+<use href="#c" x="768" y="434" fill="#1e293b"/>
+<use href="#c" x="780" y="434" fill="#1e293b"/>
+<use href="#c" x="792" y="434" fill="#1e293b"/>
+<use href="#c" x="804" y="434" fill="#1e293b"/>
+<use href="#c" x="816" y="434" fill="#1e293b"/>
+<use href="#c" x="828" y="434" fill="#1e293b"/>
+<use href="#c" x="840" y="434" fill="#1e293b"/>
+<use href="#c" x="852" y="434" fill="#1e293b"/>
+<use href="#c" x="864" y="434" fill="#1e293b"/>
+<use href="#c" x="876" y="434" fill="#1e293b"/>
+<use href="#c" x="120" y="448" fill="#1e293b"/>
+<use href="#c" x="132" y="448" fill="#1e293b"/>
+<use href="#c" x="144" y="448" fill="#1e293b"/>
+<use href="#c" x="156" y="448" fill="#1e293b"/>
+<use href="#c" x="168" y="448" fill="#1e293b"/>
+<use href="#c" x="180" y="448" fill="#1e293b"/>
+<use href="#c" x="192" y="448" fill="#1e293b"/>
+<use href="#c" x="204" y="448" fill="#1e293b"/>
+<use href="#c" x="216" y="448" fill="#1e293b"/>
+<use href="#c" x="228" y="448" fill="#1e293b"/>
+<use href="#c" x="240" y="448" fill="#1e293b"/>
+<use href="#c" x="252" y="448" fill="#1e293b"/>
+<use href="#c" x="264" y="448" fill="#1e293b"/>
+<use href="#c" x="276" y="448" fill="#1e293b"/>
+<use href="#c" x="288" y="448" fill="#1e293b"/>
+<use href="#c" x="300" y="448" fill="#34d399"/>
+<use href="#c" x="312" y="448" fill="#1e293b"/>
+<use href="#c" x="324" y="448" fill="#1e293b"/>
+<use href="#c" x="336" y="448" fill="#1e293b"/>
+<use href="#c" x="348" y="448" fill="#1e293b"/>
+<use href="#c" x="360" y="448" fill="#1e293b"/>
+<use href="#c" x="372" y="448" fill="#1e293b"/>
+<use href="#c" x="384" y="448" fill="#1e293b"/>
+<use href="#c" x="396" y="448" fill="#34d399"/>
+<use href="#c" x="408" y="448" fill="#1e293b"/>
+<use href="#c" x="420" y="448" fill="#1e293b"/>
+<use href="#c" x="432" y="448" fill="#1e293b"/>
+<use href="#c" x="444" y="448" fill="#1e293b"/>
+<use href="#c" x="456" y="448" fill="#1e293b"/>
+<use href="#c" x="468" y="448" fill="#1e293b"/>
+<use href="#c" x="480" y="448" fill="#1e293b"/>
+<use href="#c" x="492" y="448" fill="#34d399"/>
+<use href="#c" x="504" y="448" fill="#1e293b"/>
+<use href="#c" x="516" y="448" fill="#1e293b"/>
+<use href="#c" x="528" y="448" fill="#1e293b"/>
+<use href="#c" x="540" y="448" fill="#1e293b"/>
+<use href="#c" x="552" y="448" fill="#1e293b"/>
+<use href="#c" x="564" y="448" fill="#1e293b"/>
+<use href="#c" x="576" y="448" fill="#1e293b"/>
+<use href="#c" x="588" y="448" fill="#1e293b"/>
+<use href="#c" x="600" y="448" fill="#1e293b"/>
+<use href="#c" x="612" y="448" fill="#1e293b"/>
+<use href="#c" x="624" y="448" fill="#1e293b"/>
+<use href="#c" x="636" y="448" fill="#1e293b"/>
+<use href="#c" x="648" y="448" fill="#1e293b"/>
+<use href="#c" x="660" y="448" fill="#1e293b"/>
+<use href="#c" x="672" y="448" fill="#1e293b"/>
+<use href="#c" x="684" y="448" fill="#1e293b"/>
+<use href="#c" x="696" y="448" fill="#1e293b"/>
+<use href="#c" x="708" y="448" fill="#1e293b"/>
+<use href="#c" x="720" y="448" fill="#1e293b"/>
+<use href="#c" x="732" y="448" fill="#1e293b"/>
+<use href="#c" x="744" y="448" fill="#1e293b"/>
+<use href="#c" x="756" y="448" fill="#1e293b"/>
+<use href="#c" x="768" y="448" fill="#1e293b"/>
+<use href="#c" x="780" y="448" fill="#1e293b"/>
+<use href="#c" x="792" y="448" fill="#1e293b"/>
+<use href="#c" x="804" y="448" fill="#1e293b"/>
+<use href="#c" x="816" y="448" fill="#1e293b"/>
+<use href="#c" x="828" y="448" fill="#1e293b"/>
+<use href="#c" x="840" y="448" fill="#1e293b"/>
+<use href="#c" x="852" y="448" fill="#1e293b"/>
+<use href="#c" x="864" y="448" fill="#1e293b"/>
+<use href="#c" x="876" y="448" fill="#1e293b"/>
+<text x="119.2" y="476.0" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="9.5" fill="#94a3b8" text-anchor="middle">0</text>
+<text x="215.2" y="476.0" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="9.5" fill="#94a3b8" text-anchor="middle">8</text>
+<text x="311.2" y="476.0" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="9.5" fill="#94a3b8" text-anchor="middle">16</text>
+<text x="407.2" y="476.0" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="9.5" fill="#94a3b8" text-anchor="middle">24</text>
+<text x="503.2" y="476.0" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="9.5" fill="#94a3b8" text-anchor="middle">32</text>
+<text x="599.2" y="476.0" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="9.5" fill="#94a3b8" text-anchor="middle">40</text>
+<text x="695.2" y="476.0" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="9.5" fill="#94a3b8" text-anchor="middle">48</text>
+<text x="791.2" y="476.0" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="9.5" fill="#94a3b8" text-anchor="middle">56</text>
+<text x="887.2" y="476.0" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="9.5" fill="#94a3b8" text-anchor="middle">64</text>
+<rect x="24.0" y="492.0" width="12" height="12" rx="2" fill="#fbbf24"/>
+<text x="42.0" y="502.0" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11.5" fill="#e2e8f0" text-anchor="start" font-weight="400">secret w (never revealed)</text>
+<rect x="214.0" y="492.0" width="12" height="12" rx="2" fill="#34d399"/>
+<text x="232.0" y="502.0" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11.5" fill="#e2e8f0" text-anchor="start" font-weight="400">Merkle sibling on link row</text>
+<rect x="410.4" y="492.0" width="12" height="12" rx="2" fill="#f8fafc"/>
+<text x="428.4" y="502.0" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11.5" fill="#e2e8f0" text-anchor="start" font-weight="400">path bit = 1</text>
+<rect x="517.2" y="492.0" width="12" height="12" rx="2" fill="#64748b"/>
+<text x="535.2" y="502.0" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11.5" fill="#e2e8f0" text-anchor="start" font-weight="400">public tag / padding constant</text>
+<rect x="732.8" y="492.0" width="12" height="12" rx="2" fill="#a78bfa"/>
+<text x="750.8" y="502.0" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11.5" fill="#e2e8f0" text-anchor="start" font-weight="400">Rescue-Prime state</text>
+<rect x="24.0" y="514.0" width="12" height="12" rx="2" fill="#1e293b" stroke="#ffffff" stroke-width="1.6"/>
+<text x="42.0" y="524.0" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11.5" fill="#e2e8f0" text-anchor="start" font-weight="400">boundary constraint</text>
+<rect x="175.6" y="514.0" width="12" height="12" rx="2" fill="#1e293b"/>
+<text x="193.6" y="524.0" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11.5" fill="#e2e8f0" text-anchor="start" font-weight="400">zero</text>
+</svg>

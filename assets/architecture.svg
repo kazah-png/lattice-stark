@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" role="img" aria-label="LATTICE-STARK architecture: applications, protocols, algebra and foundations">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f172a"/><stop offset="1" stop-color="#1e1b4b"/></linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#a78bfa"/></linearGradient>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#64748b"/></marker>
+    <style>
+      .t  { font-family: ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace; font-size: 13px; font-weight: 700; }
+      .s  { font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif; font-size: 11px; fill: #94a3b8; }
+      .h  { font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif; }
+      .lay { font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif; font-size: 11px; fill: #64748b; font-weight: 600; letter-spacing: .08em; }
+      .box { fill: #0f172a; fill-opacity: .72; stroke-width: 1.4; }
+      .pq  { stroke: #22d3ee; }
+      .zk  { stroke: #a78bfa; }
+      .sh  { stroke: #64748b; }
+      .ar  { stroke: #64748b; stroke-width: 1.3; fill: none; marker-end: url(#arr); }
+    </style>
+  </defs>
+  <rect width="960" height="540" rx="14" fill="url(#bg)"/>
+  <text x="24" y="36" class="h" font-size="19" font-weight="600" fill="#e2e8f0">Architecture — one crate, zero dependencies, #![no_std] + alloc</text>
+  <text x="24" y="58" class="h" font-size="12.5" fill="#94a3b8">Arrows mean "uses". Cyan = post-quantum lattice stack · violet = transparent zk-STARK stack · grey = shared foundations</text>
+
+  <!-- layer labels -->
+  <text x="24" y="121" class="lay">APPS</text>
+  <text x="24" y="205" class="lay">PROTOCOLS</text>
+  <text x="24" y="289" class="lay">ALGEBRA</text>
+  <text x="24" y="373" class="lay">HASHING</text>
+  <text x="24" y="457" class="lay">CONSTANT</text>
+  <text x="24" y="471" class="lay">TIME</text>
+
+  <!-- Row A: applications -->
+  <rect x="110" y="84" width="195" height="62" rx="9" class="box sh"/>
+  <text x="124" y="108" class="t" fill="#e2e8f0">main.rs  (CLI)</text>
+  <text x="124" y="126" class="s">--demo · --bench · prove · verify</text>
+  <text x="124" y="140" class="s">OS RNG without crates</text>
+
+  <rect x="320" y="84" width="615" height="62" rx="9" class="box" stroke="url(#accent)" stroke-width="1.8"/>
+  <text x="334" y="108" class="t" fill="url(#accent)">credential  —  post-quantum anonymous credentials</text>
+  <text x="334" y="126" class="s">ML-DSA-65 signed group roots · presentations (nullifier + STARK) · NullifierRegistry → double-signal detection</text>
+  <text x="334" y="140" class="s">prove "I am in the group" without revealing who — once per topic</text>
+
+  <!-- Row B: protocols -->
+  <rect x="110" y="168" width="195" height="62" rx="9" class="box pq"/>
+  <text x="124" y="192" class="t" fill="#22d3ee">ml_kem</text>
+  <text x="124" y="210" class="s">ML-KEM-768 · FIPS 203</text>
+  <text x="124" y="224" class="s">FO transform, implicit rejection</text>
+
+  <rect x="320" y="168" width="195" height="62" rx="9" class="box pq"/>
+  <text x="334" y="192" class="t" fill="#22d3ee">ml_dsa</text>
+  <text x="334" y="210" class="s">ML-DSA-65 · FIPS 204</text>
+  <text x="334" y="224" class="s">hedged / deterministic, hints</text>
+
+  <rect x="530" y="168" width="195" height="62" rx="9" class="box zk"/>
+  <text x="544" y="192" class="t" fill="#a78bfa">stark::prover</text>
+  <text x="544" y="210" class="s">DEEP-ALI + FRI, Fiat–Shamir</text>
+  <text x="544" y="224" class="s">ZK masking, grinding, encoding</text>
+
+  <rect x="740" y="168" width="195" height="62" rx="9" class="box zk"/>
+  <text x="754" y="192" class="t" fill="#a78bfa">stark::air · membership</text>
+  <text x="754" y="210" class="s">preimage · hash chain H^k</text>
+  <text x="754" y="224" class="s">group membership · Fibonacci</text>
+
+  <!-- Row C: algebra -->
+  <rect x="110" y="252" width="195" height="62" rx="9" class="box pq"/>
+  <text x="124" y="276" class="t" fill="#22d3ee">ring_kyber</text>
+  <text x="124" y="294" class="s">Z₃₃₂₉[X]/(X²⁵⁶+1)</text>
+  <text x="124" y="308" class="s">7-layer NTT · Montgomery · CBD</text>
+
+  <rect x="320" y="252" width="195" height="62" rx="9" class="box pq"/>
+  <text x="334" y="276" class="t" fill="#22d3ee">ring_dilithium</text>
+  <text x="334" y="294" class="s">Z₈₃₈₀₄₁₇[X]/(X²⁵⁶+1)</text>
+  <text x="334" y="308" class="s">8-layer NTT · Decompose · hints</text>
+
+  <rect x="530" y="252" width="195" height="62" rx="9" class="box zk"/>
+  <text x="544" y="276" class="t" fill="#a78bfa">field · extension</text>
+  <text x="544" y="294" class="s">Goldilocks p = 2⁶⁴ − 2³² + 1</text>
+  <text x="544" y="308" class="s">F_p² challenges · radix-2 FFT</text>
+
+  <rect x="740" y="252" width="195" height="62" rx="9" class="box zk"/>
+  <text x="754" y="276" class="t" fill="#a78bfa">fri · merkle · poly</text>
+  <text x="754" y="294" class="s">fold + collinearity checks</text>
+  <text x="754" y="308" class="s">batch Merkle · transcript</text>
+
+  <!-- Row D: hashing -->
+  <rect x="110" y="336" width="405" height="62" rx="9" class="box pq"/>
+  <text x="124" y="360" class="t" fill="#22d3ee">hash::keccak</text>
+  <text x="124" y="378" class="s">Keccak-f[1600] · SHA3-256/512 · SHAKE128/256 (FIPS 202)</text>
+  <text x="124" y="392" class="s">matrix expansion, samplers, H/G/J, ShakeDrbg</text>
+
+  <rect x="530" y="336" width="405" height="62" rx="9" class="box zk"/>
+  <text x="544" y="360" class="t" fill="#a78bfa">hash::rescue_prime</text>
+  <text x="544" y="378" class="s">algebraic sponge over F_p: m = 12, α = 7, Cauchy MDS, 7 rounds</text>
+  <text x="544" y="392" class="s">low-degree round constraints → cheap to prove inside a STARK</text>
+
+  <!-- Row E: constant time -->
+  <rect x="110" y="420" width="825" height="62" rx="9" class="box sh"/>
+  <text x="124" y="444" class="t" fill="#e2e8f0">ct::subtle</text>
+  <text x="124" y="462" class="s">Choice masks · ct_eq · ct_lt · ct_select · conditional_swap · Zeroize / Zeroizing — no secret-dependent branches, indices or division</text>
+  <text x="124" y="476" class="s">audited statically (no if / match / / / % in kernels) and dynamically (dudect Welch t-tests)</text>
+
+  <!-- arrows -->
+  <path class="ar" d="M417 146 V166"/>
+  <path class="ar" d="M837 146 V166"/>
+  <path class="ar" d="M627 146 V166"/>
+  <path class="ar" d="M207 146 V166"/>
+  <path class="ar" d="M207 230 V250"/>
+  <path class="ar" d="M417 230 V250"/>
+  <path class="ar" d="M627 230 V250"/>
+  <path class="ar" d="M837 230 V250"/>
+  <path class="ar" d="M740 199 H727"/>
+  <path class="ar" d="M207 314 V334"/>
+  <path class="ar" d="M417 314 V334"/>
+  <path class="ar" d="M837 314 V334"/>
+  <path class="ar" d="M627 314 V334"/>
+  <path class="ar" d="M312 398 V418"/>
+  <path class="ar" d="M732 398 V418" stroke-dasharray="3 3"/>
+
+  <text x="935" y="512" class="s" text-anchor="end">credential → ml_dsa (root signature) + stark::membership (anonymous proof)</text>
+</svg>

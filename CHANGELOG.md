@@ -4,6 +4,21 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.3.1] — 2026-12-14
+
+### Added
+- `examples/visuals.rs`: dependency-free SVG generator for the README figures, built
+  from real library data. It renders the `MembershipAir` execution trace (validated with
+  `check_trace`), benchmarks measured on the build machine, soundness from
+  `estimated_security_bits`, and an animated terminal replay of `--demo` (respects
+  `prefers-reduced-motion`).
+- Hand-drawn `assets/architecture.svg` and `assets/stark-pipeline.svg`.
+- README: visual tour (demo + architecture) and figures in sections 2.3–2.5 and 3.
+
+### Changed
+- CLI demo: shorter digest / rejected-key lines and section rules measured in
+  characters rather than bytes.
+
 ## [0.3.0] — 2026-12-14
 
 ### Added

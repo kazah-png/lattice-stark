@@ -73,7 +73,7 @@ fn ms(d: Duration) -> String {
 }
 
 fn section(t: &str) {
-    println!("\n\x1b[1;36m━━ {t} {}\x1b[0m", "━".repeat(70usize.saturating_sub(t.len())));
+    println!("\n\x1b[1;36m━━ {t} {}\x1b[0m", "━".repeat(72usize.saturating_sub(t.chars().count())));
 }
 
 fn demo() -> Result<(), lattice_stark::Error> {
@@ -104,7 +104,7 @@ fn demo() -> Result<(), lattice_stark::Error> {
     bad.0[17] ^= 0x01;
     let ss_rej = ml_kem::decaps(&dk, &bad);
     println!(
-        "  tampered ct        implicit rejection → pseudorandom key {} ({})",
+        "  tampered ct        implicit rejection → K = {} ({})",
         short(ss_rej.as_bytes()),
         if ss_rej.as_bytes() != ss_bob.as_bytes() { "\x1b[32mrejected\x1b[0m" } else { "\x1b[31mACCEPTED\x1b[0m" }
     );
@@ -149,7 +149,8 @@ fn demo() -> Result<(), lattice_stark::Error> {
     let t = Instant::now();
     let (digest, proof) = stark::prove_rescue_preimage(&w, &params, &seed)?;
     let tp = t.elapsed();
-    println!("  statement          ∃ w ∈ F_p⁴ : RescuePrime(w) = {:?}", digest.map(|x| x.as_u64()));
+    let digest_bytes: Vec<u8> = digest.iter().flat_map(|x| x.as_u64().to_le_bytes()).collect();
+    println!("  statement          ∃ w ∈ F_p⁴ : RescuePrime(w) = {}", short(&digest_bytes));
     println!(
         "  parameters         blowup ρ⁻¹ = {}, queries = {}, zero-knowledge = {}",
         params.blowup, params.num_queries, params.zero_knowledge
