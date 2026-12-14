@@ -22,6 +22,8 @@ pub const MONT: i16 = -1044;
 const Q_HALF_ROUNDED: i16 = (Q + 1) / 2;
 /// Number of 32-bit words consumed by `CBD_2` (compile-time).
 const CBD_WORDS: usize = N / 8;
+/// 24-bit words consumed by `CBD_3` (4 coefficients each).
+const CBD3_WORDS: usize = N / 4;
 /// `2^32 mod q` (used to enter the Montgomery domain).
 const MONT_SQ: i16 = 1353;
 
@@ -231,6 +233,25 @@ impl Poly {
                 let a = ((d >> (4 * j)) & 0x3) as i16;
                 let b = ((d >> (4 * j + 2)) & 0x3) as i16;
                 r.coeffs[8 * i + j] = a - b;
+            }
+        }
+        r
+    }
+
+    /// `CBD_3` sampling from 192 bytes of PRF output (FIPS 203 Alg. 8, η = 3; used by
+    /// ML-KEM-512 for `s`, `e`, `y`). Each 24-bit word yields 4 coefficients
+    /// `(a₀+a₁+a₂) − (b₀+b₁+b₂)`.
+    pub fn cbd3(buf: &[u8; 192]) -> Poly {
+        let mut r = Poly::zero();
+        for i in 0..CBD3_WORDS {
+            let t = (buf[3 * i] as u32) | ((buf[3 * i + 1] as u32) << 8) | ((buf[3 * i + 2] as u32) << 16);
+            let mut d = t & 0x0024_9249;
+            d += (t >> 1) & 0x0024_9249;
+            d += (t >> 2) & 0x0024_9249;
+            for j in 0..4 {
+                let a = ((d >> (6 * j)) & 0x7) as i16;
+                let b = ((d >> (6 * j + 3)) & 0x7) as i16;
+                r.coeffs[4 * i + j] = a - b;
             }
         }
         r

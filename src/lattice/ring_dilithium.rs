@@ -4,7 +4,9 @@
 //! * Full 8-layer negacyclic NTT with the primitive 512-th root `ζ = 1753`
 //!   (`X^256 + 1 = Π (X - ζ^{2·brv8(i)+1})`), so NTT-domain multiplication is pointwise.
 //! * Constant-time `Power2Round`, `Decompose`, `HighBits`, `LowBits`, `MakeHint`,
-//!   `UseHint` and `ℓ∞` norm checks for `γ2 = (q-1)/32`.
+//!   `UseHint` and `ℓ∞` norm checks for both rounding ranges of FIPS 204:
+//!   `γ2 = (q-1)/32` (ML-DSA-65/87; `decompose`, `make_hint`, `use_hint`) and
+//!   `γ2 = (q-1)/88` (ML-DSA-44; `decompose_88`, `make_hint_88`, `use_hint_88`).
 
 use crate::ct::Zeroize;
 
@@ -16,8 +18,10 @@ pub const Q: i32 = 8_380_417;
 const QINV: i32 = 58_728_449;
 /// Dropped bits of `t`.
 pub const D: u32 = 13;
-/// Low-order rounding range for ML-DSA-65.
+/// Low-order rounding range for ML-DSA-65 and ML-DSA-87.
 pub const GAMMA2: i32 = (Q - 1) / 32;
+/// Low-order rounding range for ML-DSA-44.
+pub const GAMMA2_88: i32 = (Q - 1) / 88;
 /// `(q - 1)/2` (compile-time).
 const HALF_Q: i32 = (Q - 1) / 2;
 
@@ -122,11 +126,49 @@ pub fn low_bits(a: i32) -> i32 {
 /// the high bits. Branch-free.
 #[inline(always)]
 pub fn make_hint(a0: i32, a1: i32) -> i32 {
-    let gt = ((GAMMA2 - a0) >> 31) & 1; // a0 > γ2
-    let lt = ((a0 + GAMMA2) >> 31) & 1; // a0 < -γ2
-    let eq_neg = (((a0 + GAMMA2) | -(a0 + GAMMA2)) >> 31) + 1; // a0 == -γ2  → 1
+    make_hint_gamma(a0, a1, GAMMA2)
+}
+
+/// `MakeHint` for an arbitrary (public) rounding range `γ2`. Branch-free.
+#[inline(always)]
+pub fn make_hint_gamma(a0: i32, a1: i32, gamma2: i32) -> i32 {
+    let gt = ((gamma2 - a0) >> 31) & 1; // a0 > γ2
+    let lt = ((a0 + gamma2) >> 31) & 1; // a0 < -γ2
+    let eq_neg = (((a0 + gamma2) | -(a0 + gamma2)) >> 31) + 1; // a0 == -γ2  → 1
     let a1_nz = ((a1 | -a1) >> 31) & 1; // a1 != 0
     gt | lt | (eq_neg & a1_nz)
+}
+
+/// `Decompose` for `γ2 = (q-1)/88`: `a1 ∈ [0, 43]`, `a0 ∈ (-γ2, γ2]`; input in
+/// `[0, q)`. `⌊a/2γ2⌉` is computed as `⌊(⌈a/128⌉·11275 + 2^23)/2^24⌋` and the
+/// wrap-around `a1 = 44 ↦ 0` with a mask. Division-free and branch-free.
+#[inline(always)]
+pub fn decompose_88(a: i32) -> (i32, i32) {
+    let mut a1 = (a + 127) >> 7;
+    a1 = (a1 * 11275 + (1 << 23)) >> 24;
+    a1 ^= ((43 - a1) >> 31) & a1;
+    let mut a0 = a - a1 * 2 * GAMMA2_88;
+    a0 -= ((HALF_Q - a0) >> 31) & Q;
+    (a1, a0)
+}
+
+/// `MakeHint` for `γ2 = (q-1)/88`.
+#[inline(always)]
+pub fn make_hint_88(a0: i32, a1: i32) -> i32 {
+    make_hint_gamma(a0, a1, GAMMA2_88)
+}
+
+/// `UseHint` for `γ2 = (q-1)/88` (`a1` wraps modulo 44). Branch-free.
+#[inline(always)]
+pub fn use_hint_88(a: i32, hint: i32) -> i32 {
+    let (a1, a0) = decompose_88(a);
+    let up = (a1 + 1) & !((42 - a1) >> 31); // 43 → 0
+    let dm = a1 - 1;
+    let down = dm + ((dm >> 31) & 44); // 0 → 43
+    let pos = ((-a0) >> 31) & 1; // a0 > 0
+    let adj = (up & -pos) | (down & !(-pos));
+    let hmask = -(hint & 1);
+    (adj & hmask) | (a1 & !hmask)
 }
 
 /// `UseHint(h, a)`: corrected high bits. Branch-free.
@@ -345,17 +387,32 @@ mod tests {
         assert_eq!(&ZETAS[1..8], &[25847, -2608894, -518909, 237124, -777960, -876248, 466468]);
     }
 
+    fn check_decompose(g2: i32, f: fn(i32) -> (i32, i32)) {
+        for r in (0..Q).step_by(17).chain([0, 1, Q - 1, g2, g2 + 1, 2 * g2, Q - g2, Q - g2 - 1]) {
+            let (a1, a0) = f(r);
+            // Definition (FIPS 204 Alg. 36).
+            let mut r0 = r % (2 * g2);
+            if r0 > g2 {
+                r0 -= 2 * g2;
+            }
+            let (e1, e0) = if r - r0 == Q - 1 { (0, r0 - 1) } else { ((r - r0) / (2 * g2), r0) };
+            assert_eq!((a1, a0), (e1, e0), "γ2={g2} r={r}");
+        }
+    }
+
     #[test]
     fn decompose_matches_definition() {
-        for r in (0..Q).step_by(17).chain([0, 1, Q - 1, GAMMA2, 2 * GAMMA2, Q - GAMMA2]) {
-            let (a1, a0) = decompose(r);
-            // Definition (FIPS 204 Alg. 36).
-            let mut r0 = r % (2 * GAMMA2);
-            if r0 > GAMMA2 {
-                r0 -= 2 * GAMMA2;
-            }
-            let (e1, e0) = if r - r0 == Q - 1 { (0, r0 - 1) } else { ((r - r0) / (2 * GAMMA2), r0) };
-            assert_eq!((a1, a0), (e1, e0), "r={r}");
+        check_decompose(GAMMA2, decompose);
+        check_decompose(GAMMA2_88, decompose_88);
+    }
+
+    #[test]
+    fn decompose_88_exhaustive_ranges() {
+        // Every input in [0, q): a1 ∈ [0, 43], a0 ∈ [-γ2, γ2], a ≡ a1·2γ2 + a0.
+        for r in 0..Q {
+            let (a1, a0) = decompose_88(r);
+            assert!((0..=43).contains(&a1) && a0.abs() <= GAMMA2_88, "r={r}");
+            assert_eq!((a1 * 2 * GAMMA2_88 + a0).rem_euclid(Q), r);
         }
     }
 
@@ -373,38 +430,53 @@ mod tests {
         *x >> 16
     }
 
-    #[test]
-    fn fips_hint_lemma() {
+    fn check_hint_lemma(g2: i32, dec: fn(i32) -> (i32, i32), uh: fn(i32, i32) -> i32) {
         // FIPS 204: for ‖z‖∞ ≤ γ2, UseHint(MakeHint(z, r), r) = HighBits(r + z).
+        let hb = |a: i32| dec(a).0;
         let mut x = 1u64;
         for _ in 0..50_000 {
             let r = (lcg(&mut x) % Q as u64) as i32;
-            let z = (lcg(&mut x) % (2 * GAMMA2 as u64 + 1)) as i32 - GAMMA2;
-            let h = (high_bits(r) != high_bits(freeze(r + z))) as i32;
-            assert_eq!(use_hint(freeze(r + z), 0), high_bits(freeze(r + z)));
-            assert_eq!(use_hint(r, h), high_bits(freeze(r + z)), "r={r} z={z}");
+            let z = (lcg(&mut x) % (2 * g2 as u64 + 1)) as i32 - g2;
+            let h = (hb(r) != hb(freeze(r + z))) as i32;
+            assert_eq!(uh(freeze(r + z), 0), hb(freeze(r + z)));
+            assert_eq!(uh(r, h), hb(freeze(r + z)), "γ2={g2} r={r} z={z}");
+        }
+    }
+
+    #[test]
+    fn fips_hint_lemma() {
+        check_hint_lemma(GAMMA2, decompose, use_hint);
+        check_hint_lemma(GAMMA2_88, decompose_88, use_hint_88);
+    }
+
+    type Dec = fn(i32) -> (i32, i32);
+    type Hint = fn(i32, i32) -> i32;
+
+    fn check_reference_hint(g2: i32, beta: i32, dec: Dec, mh: Hint, uh: Hint) {
+        // Signer: (w1, w0) = Decompose(w); a0 = w0 - cs2 + ct0 with the signer's
+        // rejection bounds; h = MakeHint(a0, w1). Verifier sees w' = w - cs2 + ct0.
+        let mut x = 7u64;
+        let mut checked = 0;
+        while checked < 50_000 {
+            let w = (lcg(&mut x) % Q as u64) as i32;
+            let cs2 = (lcg(&mut x) % (2 * beta as u64 + 1)) as i32 - beta;
+            let ct0 = (lcg(&mut x) % (2 * g2 as u64 - 1)) as i32 - (g2 - 1);
+            let (w1, w0) = dec(w);
+            if (w0 - cs2).abs() >= g2 - beta {
+                continue; // signer would reject
+            }
+            let h = mh(w0 - cs2 + ct0, w1);
+            let w_prime = freeze(w - cs2 + ct0);
+            assert_eq!(uh(w_prime, h), w1, "γ2={g2} w={w} cs2={cs2} ct0={ct0}");
+            checked += 1;
         }
     }
 
     #[test]
     fn reference_form_hint_recovers_w1() {
-        // Signer: (w1, w0) = Decompose(w); a0 = w0 - cs2 + ct0 with the signer's
-        // rejection bounds; h = MakeHint(a0, w1). Verifier sees w' = w - cs2 + ct0.
-        const BETA: i32 = 196;
-        let mut x = 7u64;
-        let mut checked = 0;
-        while checked < 50_000 {
-            let w = (lcg(&mut x) % Q as u64) as i32;
-            let cs2 = (lcg(&mut x) % (2 * BETA as u64 + 1)) as i32 - BETA;
-            let ct0 = (lcg(&mut x) % (2 * GAMMA2 as u64 - 1)) as i32 - (GAMMA2 - 1);
-            let (w1, w0) = decompose(w);
-            if (w0 - cs2).abs() >= GAMMA2 - BETA {
-                continue; // signer would reject
-            }
-            let h = make_hint(w0 - cs2 + ct0, w1);
-            let w_prime = freeze(w - cs2 + ct0);
-            assert_eq!(use_hint(w_prime, h), w1, "w={w} cs2={cs2} ct0={ct0}");
-            checked += 1;
-        }
+        check_reference_hint(GAMMA2, 196, decompose, make_hint, use_hint); // ML-DSA-65
+        check_reference_hint(GAMMA2, 120, decompose, make_hint, use_hint); // ML-DSA-87
+        check_reference_hint(GAMMA2_88, 78, decompose_88, make_hint_88, use_hint_88);
+        // ML-DSA-44
     }
 }

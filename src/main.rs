@@ -400,30 +400,48 @@ fn bench<F: FnMut()>(name: &str, iters: u32, mut f: F) {
 fn run_bench() {
     let mut rng = OsRng;
     println!("LATTICE-STARK v{} micro-benchmarks (release build recommended)", lattice_stark::VERSION);
-    section("ML-KEM-768");
-    let (ek, dk) = ml_kem::keygen(&mut rng);
-    let (_, ct) = ml_kem::encaps(&ek, &mut rng).unwrap();
-    bench("keygen", 500, || {
-        let _ = ml_kem::keygen_internal(&[1; 32], &[2; 32]);
-    });
-    bench("encaps", 500, || {
-        let _ = ml_kem::encaps_internal(&ek, &[3; 32]);
-    });
-    bench("decaps", 500, || {
-        let _ = ml_kem::decaps(&dk, &ct);
-    });
-    section("ML-DSA-65");
-    let (pk, sk) = ml_dsa::keygen(&mut rng);
-    let sig = ml_dsa::sign_deterministic(&sk, b"bench", b"").unwrap();
-    bench("keygen", 200, || {
-        let _ = ml_dsa::keygen_internal(&[4; 32]);
-    });
-    bench("sign (deterministic)", 200, || {
-        let _ = ml_dsa::sign_deterministic(&sk, b"bench", b"");
-    });
-    bench("verify", 200, || {
-        let _ = ml_dsa::verify(&pk, b"bench", b"", &sig);
-    });
+    macro_rules! bench_kem {
+        ($name:literal, $m:path) => {{
+            use $m as kem;
+            section($name);
+            let (ek, dk) = kem::keygen(&mut rng);
+            let (_, ct) = kem::encaps(&ek, &mut rng).unwrap();
+            bench("keygen", 500, || {
+                let _ = kem::keygen_internal(&[1; 32], &[2; 32]);
+            });
+            bench("encaps", 500, || {
+                let _ = kem::encaps_internal(&ek, &[3; 32]);
+            });
+            bench("decaps", 500, || {
+                let _ = kem::decaps(&dk, &ct);
+            });
+        }};
+    }
+    macro_rules! bench_dsa {
+        ($name:literal, $m:path) => {{
+            use $m as dsa;
+            section($name);
+            let (pk, sk) = dsa::keygen(&mut rng);
+            let sig = dsa::sign_deterministic(&sk, b"bench", b"").unwrap();
+            bench("keygen", 200, || {
+                let _ = dsa::keygen_internal(&[4; 32]);
+            });
+            let mut msg = 0u64;
+            bench("sign (deterministic, varying msg)", 200, || {
+                msg += 1;
+                let _ = dsa::sign_deterministic(&sk, &msg.to_le_bytes(), b"");
+            });
+            bench("verify", 200, || {
+                let _ = dsa::verify(&pk, b"bench", b"", &sig);
+            });
+        }};
+    }
+    bench_kem!("ML-KEM-512", lattice_stark::lattice::ml_kem_512);
+    bench_kem!("ML-KEM-768", lattice_stark::lattice::ml_kem_768);
+    bench_kem!("ML-KEM-1024", lattice_stark::lattice::ml_kem_1024);
+    bench_dsa!("ML-DSA-44", lattice_stark::lattice::ml_dsa_44);
+    bench_dsa!("ML-DSA-65", lattice_stark::lattice::ml_dsa_65);
+    bench_dsa!("ML-DSA-87", lattice_stark::lattice::ml_dsa_87);
     section("Rescue-Prime / zk-STARK");
     let a = [Fp::new(1), Fp::new(2), Fp::new(3), Fp::new(4)];
     bench("Rescue-Prime 2-to-1 merge", 20_000, || {

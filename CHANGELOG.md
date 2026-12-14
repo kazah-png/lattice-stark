@@ -4,6 +4,35 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.4.0] — 2026-12-14
+
+### Added
+- **Every FIPS 203 / FIPS 204 parameter set**: `lattice::ml_kem_512`, `ml_kem_768`,
+  `ml_kem_1024` and `lattice::ml_dsa_44`, `ml_dsa_65`, `ml_dsa_87`. Each module defines
+  its constants and `include!`s one shared body (`ml_kem_impl.rs` / `ml_dsa_impl.rs`), so
+  all sizes stay compile-time constants (fixed arrays, no heap, no const-generic
+  expressions).
+- `ring_kyber::Poly::cbd3` (η = 3 for ML-KEM-512).
+- `ring_dilithium`: `GAMMA2_88`, `decompose_88`, `make_hint_88`, `use_hint_88` and the
+  generic `make_hint_gamma` for γ₂ = (q−1)/88 (ML-DSA-44), all branch- and
+  division-free; `RejBoundedPoly` for η = 2 with a multiply-shift `mod 5`.
+- NIST ACVP vectors for ML-KEM-512/1024 and ML-DSA-44/87 (`tests/data/*.kat`, same
+  structure as the existing 768/65 subsets) and `tests/test_fips_parameter_sets.rs`
+  (25 tests): ACVP + round trips, implicit rejection, bit-flip mutations, malformed
+  hints, wrong keys / contexts / lengths for all six sets.
+- Unit tests: `decompose_88` exhaustive over `[0, q)`, hint lemma and reference-form
+  hint recovery for γ₂ = (q−1)/88 (and β of every set).
+- Static constant-time audit extended to `cbd3`, `decompose_88`, `make_hint_88`,
+  `use_hint_88`, `make_hint_gamma` and `coeff_from_half_byte`.
+- `--bench` covers all six parameter sets; CI also checks the formatting of the
+  `include!`d implementation files.
+
+### Changed
+- ML-KEM encryption now samples `e1`, `e2` with `η₂` and `y` with `η₁` explicitly
+  (identical for ML-KEM-768/1024, required for ML-KEM-512).
+- `lattice::ml_kem::*` and `lattice::ml_dsa::*` are re-exports of the 768 / 65 modules:
+  the existing API is unchanged.
+
 ## [0.3.1] — 2026-12-14
 
 ### Added

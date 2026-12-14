@@ -4,8 +4,10 @@
 
 LATTICE-STARK is **research and educational code**. It has **not** been audited and
 must not be used to protect real data. It passes the NIST ACVP known-answer vectors
-included in `tests/data/`, but passing KATs says nothing about side channels on your
-hardware, misuse resistance or the absence of subtle bugs.
+included in `tests/data/` for all six parameter sets (ML-KEM-512/768/1024,
+ML-DSA-44/65/87). These are subsets of the ACVP-Server files (5–12 vectors per function
+and set), not a CAVP validation, and passing KATs says nothing about side channels on
+your hardware, misuse resistance or the absence of subtle bugs.
 
 ## Reporting a vulnerability
 

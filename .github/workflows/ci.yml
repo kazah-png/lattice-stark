@@ -38,6 +38,8 @@ jobs:
           components: clippy, rustfmt
       - name: Format
         run: cargo fmt --all -- --check
+      - name: Format (parameter-set implementations pulled in with include!)
+        run: rustfmt --edition 2021 --check src/lattice/ml_kem_impl.rs src/lattice/ml_dsa_impl.rs
       - name: Clippy
         run: cargo clippy --all-targets -- -D warnings
       - name: Docs

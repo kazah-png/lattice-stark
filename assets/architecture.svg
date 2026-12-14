@@ -41,12 +41,12 @@
   <!-- Row B: protocols -->
   <rect x="110" y="168" width="195" height="62" rx="9" class="box pq"/>
   <text x="124" y="192" class="t" fill="#22d3ee">ml_kem</text>
-  <text x="124" y="210" class="s">ML-KEM-768 · FIPS 203</text>
+  <text x="124" y="210" class="s">ML-KEM-512 / 768 / 1024 · FIPS 203</text>
   <text x="124" y="224" class="s">FO transform, implicit rejection</text>
 
   <rect x="320" y="168" width="195" height="62" rx="9" class="box pq"/>
   <text x="334" y="192" class="t" fill="#22d3ee">ml_dsa</text>
-  <text x="334" y="210" class="s">ML-DSA-65 · FIPS 204</text>
+  <text x="334" y="210" class="s">ML-DSA-44 / 65 / 87 · FIPS 204</text>
   <text x="334" y="224" class="s">hedged / deterministic, hints</text>
 
   <rect x="530" y="168" width="195" height="62" rx="9" class="box zk"/>

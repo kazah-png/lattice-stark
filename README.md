@@ -4,7 +4,7 @@
 
 <h1 align="center">LATTICE-STARK</h1>
 
-**Post-quantum Module-LWE cryptography (ML-KEM-768, ML-DSA-65) and a transparent zk-STARK prover, written from scratch in `#![no_std]` Rust with zero dependencies.**
+**Post-quantum Module-LWE cryptography (every FIPS 203 / 204 parameter set: ML-KEM-512/768/1024, ML-DSA-44/65/87) and a transparent zk-STARK prover, written from scratch in `#![no_std]` Rust with zero dependencies.**
 
 [![CI](https://github.com/kazah-png/lattice-stark/actions/workflows/ci.yml/badge.svg)](https://github.com/kazah-png/lattice-stark/actions/workflows/ci.yml)
 ![no_std](https://img.shields.io/badge/no__std-alloc-blue)
@@ -14,8 +14,8 @@
 | Component | Standard / construction | Status |
 |---|---|---|
 | Keccak-f[1600], SHA3-256/512, SHAKE128/256 | FIPS 202 | ✅ FIPS 202 test vectors |
-| **ML-KEM-768** | FIPS 203 | ✅ **NIST ACVP KATs**: keyGen, encaps, decaps (incl. implicit rejection), ek/dk checks |
-| **ML-DSA-65** | FIPS 204 | ✅ **NIST ACVP KATs**: keyGen, sigGen (deterministic + hedged, internal + external), sigVer |
+| **ML-KEM-512 / 768 / 1024** | FIPS 203 | ✅ **NIST ACVP KATs for all three sets**: keyGen, encaps, decaps (incl. implicit rejection), ek/dk checks |
+| **ML-DSA-44 / 65 / 87** | FIPS 204 | ✅ **NIST ACVP KATs for all three sets**: keyGen, sigGen (deterministic + hedged, internal + external), sigVer |
 | Goldilocks field + radix-2 FFT | $p = 2^{64}-2^{32}+1$ | ✅ checked against `u128` reference |
 | Rescue-Prime sponge | $m=12$, $\alpha=7$, Cauchy MDS, 7 rounds | ✅ cross-checked with an independent Python model |
 | Quadratic extension $\mathbb F_{p^2} = \mathbb F_p[u]/(u^2-7)$ | all STARK challenges | ✅ field axioms, Frobenius, non-residue checks |
@@ -39,7 +39,7 @@
 
 ```bash
 cargo build --release
-cargo test --release                      # 34 unit + 50 integration + 2 doc tests
+cargo test --release                      # 35 unit + 75 integration + 2 doc tests
 cargo clippy --all-targets -- -D warnings
 cargo run --release -- --demo             # PQ handshake + signature + ZK proofs + anonymous vote
 cargo run --release -- --bench            # micro-benchmarks
@@ -123,18 +123,30 @@ Butterflies: Cooley–Tukey forward $(a,b)\mapsto(a+\zeta b,\ a-\zeta b)$, Gentl
 * Barrett (KEM): $a - \lfloor (v a + 2^{25})/2^{26} \rfloor q$, $v = \lfloor (2^{26} + \lfloor q/2 \rfloor)/q \rfloor = 20159$.
 * $\mathrm{Compress}_d(x) = \lceil (2^d/q)\,x \rfloor \bmod 2^d$ uses $\lfloor n\cdot\lceil 2^{35}/q\rceil / 2^{35}\rfloor = \lfloor n/q \rfloor$ for $n<2^{23}$ — exhaustively tested for every $x<q$, $d\le 11$.
 
-### 1.2 ML-KEM-768 (FIPS 203)
+### 1.2 ML-KEM (FIPS 203)
 
-$k=3$, $\eta_1=\eta_2=2$, $(d_u,d_v)=(10,4)$. With $\hat{\mathbf A} \in R_q^{3\times3}$ expanded from $\rho$ by SHAKE128 rejection sampling:
+| Set | $k$ | $\eta_1$ | $\eta_2$ | $(d_u, d_v)$ | ek / dk / ct (bytes) | Module |
+|---|---|---|---|---|---|---|
+| ML-KEM-512  | 2 | 3 | 2 | (10, 4) |  800 / 1632 /  768 | `lattice::ml_kem_512` |
+| ML-KEM-768  | 3 | 2 | 2 | (10, 4) | 1184 / 2400 / 1088 | `lattice::ml_kem_768` = `lattice::ml_kem` |
+| ML-KEM-1024 | 4 | 2 | 2 | (11, 5) | 1568 / 3168 / 1568 | `lattice::ml_kem_1024` |
+
+All sets share one implementation instantiated with compile-time constants (fixed-size arrays, no allocation); $\eta = 3$ uses a branch-free $\mathrm{CBD}_3$ on 24-bit words. With $\hat{\mathbf A} \in R_q^{k\times k}$ expanded from $\rho$ by SHAKE128 rejection sampling:
 
 $$\mathbf t = \mathbf A\mathbf s + \mathbf e, \qquad \mathbf u = \mathbf A^{\!\top}\mathbf y + \mathbf e_1, \qquad v = \mathbf t^{\!\top}\mathbf y + e_2 + \left\lceil q/2 \right\rfloor m,$$
 
 and decryption recovers $m$ from $v - \mathbf s^{\!\top}\mathbf u = \lceil q/2\rfloor m + \underbrace{\mathbf e^{\!\top}\mathbf y - \mathbf s^{\!\top}\mathbf e_1 + e_2 + \text{compression noise}}_{\text{small}}$.
 The Fujisaki–Okamoto transform re-encrypts in `Decaps` and returns $K'$ if $c = c'$ and $\bar K = J(z\Vert c)$ otherwise — the choice is a **masked byte select** after a **constant-time comparison** (`ct_eq` + `conditional_assign`), never a branch.
 
-### 1.3 ML-DSA-65 (FIPS 204)
+### 1.3 ML-DSA (FIPS 204)
 
-$(k,\ell)=(6,5)$, $\eta=4$, $\tau=49$, $\beta=\tau\eta=196$, $\gamma_1=2^{19}$, $\gamma_2=(q-1)/32$, $\omega=55$. Fiat–Shamir with aborts:
+| Set | $(k,\ell)$ | $\eta$ | $\tau$ | $\beta$ | $\gamma_1$ | $\gamma_2$ | $\omega$ | pk / sk / sig (bytes) | Module |
+|---|---|---|---|---|---|---|---|---|---|
+| ML-DSA-44 | (4, 4) | 2 | 39 |  78 | $2^{17}$ | $(q-1)/88$ | 80 | 1312 / 2560 / 2420 | `lattice::ml_dsa_44` |
+| ML-DSA-65 | (6, 5) | 4 | 49 | 196 | $2^{19}$ | $(q-1)/32$ | 55 | 1952 / 4032 / 3309 | `lattice::ml_dsa_65` = `lattice::ml_dsa` |
+| ML-DSA-87 | (8, 7) | 2 | 60 | 120 | $2^{19}$ | $(q-1)/32$ | 75 | 2592 / 4896 / 4627 | `lattice::ml_dsa_87` |
+
+For $\gamma_2 = (q-1)/88$ the high part lives in $[0, 43]$: `decompose_88` computes $\lfloor a/2\gamma_2 \rceil$ as $\lfloor(\lceil a/128\rceil\cdot 11275 + 2^{23})/2^{24}\rfloor$ and folds $44 \mapsto 0$ with a mask (verified exhaustively for all $q$ inputs). For $\eta = 2$, `RejBoundedPoly` maps a nibble $z<15$ to $2 - (z \bmod 5)$ with $z \bmod 5 = z - 5\lfloor 205z/2^{10}\rfloor$ — no division. Fiat–Shamir with aborts:
 
 $$\mathbf w = \mathbf A\mathbf y,\quad \tilde c = H(\mu \Vert \mathrm{HighBits}(\mathbf w)),\quad \mathbf z = \mathbf y + c\,\mathbf s_1,$$
 
@@ -235,11 +247,11 @@ Measured on the development machine (Windows 11, x86-64 with AVX2/BMI2/AES-NI, R
 
 | Check | Result |
 |---|---|
-| Unit + integration + doc tests | **86 / 86 pass** (release and debug-with-overflow-checks) |
+| Unit + integration + doc tests | **112 / 112 pass** (release and debug-with-overflow-checks) |
 | `cargo clippy --all-targets -- -D warnings` | clean |
 | `no_std` build for `thumbv7em-none-eabihf` | clean |
-| ML-KEM-768 ACVP | 5 keyGen, 5 encaps, 10 decaps (5 implicit rejections), 20 key checks |
-| ML-DSA-65 ACVP | 5 keyGen, 12 sigGen (det/hedged × internal/external), 7 sigVer |
+| ML-KEM ACVP (each of 512 / 768 / 1024) | 5 keyGen, 5 encaps, 10 decaps (incl. implicit rejections), 20 key checks |
+| ML-DSA ACVP (each of 44 / 65 / 87) | 5 keyGen, 12 sigGen (det/hedged × internal/external), 7 sigVer (valid + invalid) |
 | NTT product vs. schoolbook negacyclic convolution | 1,000 random pairs for each $q$ |
 | dudect Welch $t$ — ML-KEM decaps valid vs. invalid | $\lvert t\rvert \approx 0.2$ (threshold 10) |
 | dudect Welch $t$ — `ct_eq` | $\lvert t\rvert \approx 0.04$; positive control (early-exit `==`) $\lvert t\rvert \approx 800$ |
@@ -256,8 +268,12 @@ Measured on the development machine (Windows 11, x86-64 with AVX2/BMI2/AES-NI, R
 
 | Primitive | Time |
 |---|---|
-| ML-KEM-768 keygen / encaps / decaps | ≈ 40–55 / 35–55 / 55–70 µs |
-| ML-DSA-65 keygen / sign / verify | ≈ 140–210 / 560–1250 / 150–210 µs |
+| ML-KEM-512 / 768 / 1024 keygen | ≈ 26 / 50 / 77 µs |
+| ML-KEM-512 / 768 / 1024 encaps | ≈ 30 / 48 / 86 µs |
+| ML-KEM-512 / 768 / 1024 decaps | ≈ 39 / 57 / 99 µs |
+| ML-DSA-44 / 65 / 87 keygen | ≈ 110 / 200 / 320 µs |
+| ML-DSA-44 / 65 / 87 sign (median, rejection loop) | ≈ 0.41 / 0.67 / 0.85 ms |
+| ML-DSA-44 / 65 / 87 verify | ≈ 107 / 174 / 297 µs |
 | Rescue-Prime 2-to-1 hash | ≈ 13–19 µs |
 
 ---
@@ -271,12 +287,15 @@ src/
   ct/subtle.rs      Choice, ct_eq, ct_lt, ct_select, conditional_swap, Zeroize/Zeroizing
   hash/keccak.rs    Keccak-f[1600], SHA3-256/512, SHAKE128/256, ShakeDrbg
   hash/rescue_prime.rs
-  lattice/ring_kyber.rs, ml_kem.rs, ring_dilithium.rs, ml_dsa.rs
+  lattice/ring_kyber.rs, ring_dilithium.rs
+  lattice/ml_kem.rs     ML-KEM-512/768/1024 modules  (shared body: ml_kem_impl.rs via include!)
+  lattice/ml_dsa.rs     ML-DSA-44/65/87 modules      (shared body: ml_dsa_impl.rs via include!)
   stark/field.rs, extension.rs, poly.rs, merkle.rs, transcript.rs, air.rs, fri.rs, prover.rs
   stark/membership.rs  anonymous Merkle-group membership AIR with nullifiers
   credential.rs     ML-DSA-65 signed roots, presentations, nullifier registry
 tests/
   test_constant_time.rs  test_ml_kem_768.rs  test_ml_dsa_65.rs  test_zk_stark.rs  test_credentials.rs
+  test_fips_parameter_sets.rs   ACVP + functional battery for all six parameter sets
   data/*.kat             NIST ACVP-Server vectors (subset)
 examples/visuals.rs      generates assets/{membership-trace,benchmarks,soundness,demo}.svg from real data
 assets/                  logo and figures (architecture.svg, stark-pipeline.svg are hand-drawn)

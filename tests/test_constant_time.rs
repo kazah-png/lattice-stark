@@ -218,6 +218,7 @@ fn secret_kernels_have_no_branches_or_divisions() {
             "compress",
             "decompress",
             "cbd2",
+            "cbd3",
             "from_msg",
             "to_msg",
             "basemul",
@@ -237,9 +238,16 @@ fn secret_kernels_have_no_branches_or_divisions() {
             "decompose",
             "make_hint",
             "use_hint",
+            "make_hint_gamma",
+            "decompose_88",
+            "make_hint_88",
+            "use_hint_88",
             "pointwise_montgomery",
         ],
     );
+    // The η = 2 / η = 4 coefficient map of RejBoundedPoly (shared by all ML-DSA sets).
+    let dsa = include_str!("../src/lattice/ml_dsa_impl.rs");
+    assert_branch_free("ml_dsa_impl", dsa, &["coeff_from_half_byte"]);
     let subtle = include_str!("../src/ct/subtle.rs");
     assert_branch_free(
         "ct::subtle",
@@ -258,8 +266,9 @@ fn secret_kernels_have_no_branches_or_divisions() {
     );
     let field = include_str!("../src/stark/field.rs");
     assert_branch_free("stark::field", field, &["canonicalize", "reduce128"]);
-    // Decapsulation: the only data-dependent decision is a masked conditional_assign.
-    let kem = include_str!("../src/lattice/ml_kem.rs");
+    // Decapsulation (shared by ML-KEM-512/768/1024): the only data-dependent decision is a
+    // masked conditional_assign.
+    let kem = include_str!("../src/lattice/ml_kem_impl.rs");
     let decaps = strip_comments(fn_body(kem, "decaps"));
     assert!(decaps.contains("conditional_assign") && decaps.contains("ct_eq"));
     assert!(!decaps.contains("if "), "decaps must not branch on ciphertext validity");
