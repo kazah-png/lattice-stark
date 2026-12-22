@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- Independent byte-aligned SHA3-256/512 and SHAKE128/256 test vectors at
+  rate − 1, rate, and rate + 1 input bytes. Check every two-part absorb
+  split, plus repeated SHAKE squeezing across two output rate boundaries.
+  Regenerate the fixtures from Python's `hashlib`; no Rust dependencies added.
+
 ## [0.4.0] — 2026-12-14
 
 ### Added
