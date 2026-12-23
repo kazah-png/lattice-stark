@@ -1,4 +1,4 @@
-//! Independent byte-aligned FIPS 202 fixtures at the sponge rate boundary.
+//! Independent byte-aligned FIPS 202 fixtures around the first two sponge rate boundaries.
 
 mod common;
 
@@ -13,7 +13,8 @@ fn message(length: usize) -> Vec<u8> {
 
 #[test]
 fn sha3_rate_boundary_vectors() {
-    let mut count = 0;
+    let mut lengths_256 = Vec::new();
+    let mut lengths_512 = Vec::new();
     for vector in parse_kat(FIXTURES) {
         let hash: fn(&[&[u8]]) -> Vec<u8> = match vector.kind.as_str() {
             "sha3_256" => |parts| sha3_256(parts).to_vec(),
@@ -28,9 +29,16 @@ fn sha3_rate_boundary_vectors() {
         for split in 0..=input.len() {
             assert_eq!(hash(&[&input[..split], &input[split..]]), expected, "{} split {split}", vector.kind);
         }
-        count += 1;
+        match vector.kind.as_str() {
+            "sha3_256" => lengths_256.push(input.len()),
+            "sha3_512" => lengths_512.push(input.len()),
+            _ => unreachable!(),
+        }
     }
-    assert_eq!(count, 6);
+    lengths_256.sort_unstable();
+    lengths_512.sort_unstable();
+    assert_eq!(lengths_256, [135, 136, 137, 271, 272, 273]);
+    assert_eq!(lengths_512, [71, 72, 73, 143, 144, 145]);
 }
 
 macro_rules! check_xof {
@@ -61,17 +69,26 @@ macro_rules! check_xof {
 
 #[test]
 fn shake_rate_boundary_vectors() {
-    let mut count = 0;
+    let mut lengths_128 = Vec::new();
+    let mut lengths_256 = Vec::new();
     for vector in parse_kat(FIXTURES) {
         let input = message(vector.get("length").parse().unwrap());
         let expected = vector.bytes("output");
         match vector.kind.as_str() {
-            "shake_128" => check_xof!(Shake128, &input, expected),
-            "shake_256" => check_xof!(Shake256, &input, expected),
+            "shake_128" => {
+                check_xof!(Shake128, &input, expected);
+                lengths_128.push(input.len());
+            }
+            "shake_256" => {
+                check_xof!(Shake256, &input, expected);
+                lengths_256.push(input.len());
+            }
             "sha3_256" | "sha3_512" => continue,
             other => panic!("unknown vector kind {other}"),
         }
-        count += 1;
     }
-    assert_eq!(count, 6);
+    lengths_128.sort_unstable();
+    lengths_256.sort_unstable();
+    assert_eq!(lengths_128, [167, 168, 169, 335, 336, 337]);
+    assert_eq!(lengths_256, [135, 136, 137, 271, 272, 273]);
 }

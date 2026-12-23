@@ -13,7 +13,7 @@
 
 | Component | Standard / construction | Status |
 |---|---|---|
-| Keccak-f[1600], SHA3-256/512, SHAKE128/256 | FIPS 202 | ✅ FIPS 202 test vectors and independent rate-boundary checks |
+| Keccak-f[1600], SHA3-256/512, SHAKE128/256 | FIPS 202 | ✅ FIPS 202 test vectors and independent first and second rate-boundary checks |
 | **ML-KEM-512 / 768 / 1024** | FIPS 203 | ✅ **NIST ACVP KATs for all three sets**: keyGen, encaps, decaps (incl. implicit rejection), ek/dk checks |
 | **ML-DSA-44 / 65 / 87** | FIPS 204 | ✅ **NIST ACVP KATs for all three sets**: keyGen, sigGen (deterministic + hedged, internal + external), sigVer |
 | Goldilocks field + radix-2 FFT | $p = 2^{64}-2^{32}+1$ | ✅ checked against `u128` reference |
@@ -304,4 +304,4 @@ docs/LATTICE_MATH.md, docs/STARK_PROTOCOL.md
 
 ## License
 
-MIT — see [LICENSE](LICENSE). The ML-KEM/ML-DSA test vectors in `tests/data/` are from the public-domain NIST [ACVP-Server](https://github.com/usnistgov/ACVP-Server) repository. The supplemental [FIPS 202 boundary vectors](tests/data/fips202_boundary.kat) use synthetic byte messages and Python's [hashlib](https://docs.python.org/3/library/hashlib.html) as an independent reference. Regenerate with `python3 scripts/generate_fips202_vectors.py > tests/data/fips202_boundary.kat`; Rust tests need no Python or extra dependencies. These checks are not a certification.
+MIT — see [LICENSE](LICENSE). The ML-KEM/ML-DSA test vectors in `tests/data/` are from the public-domain NIST [ACVP-Server](https://github.com/usnistgov/ACVP-Server) repository. The supplemental [FIPS 202 boundary vectors](tests/data/fips202_boundary.kat) use synthetic byte messages and Python's [hashlib](https://docs.python.org/3/library/hashlib.html) as an independent reference. Regenerate with `python3 scripts/generate_fips202_vectors.py > tests/data/fips202_boundary.kat`; Verify the checked-in bytes without rewriting them with `python3 scripts/generate_fips202_vectors.py --check` (also run in CI). The 24 vectors cover one byte before, at and after each of the first two absorb rate boundaries; the Rust tests check every two-part split and repeat SHAKE output reads across two rate boundaries. Rust tests need no Python or extra dependencies. These checks are not a certification.

@@ -7,6 +7,10 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Extend independent FIPS 202 fixtures to the second absorb rate boundary:
+  24 vectors in total, with every two-part split and exact length inventory.
+  CI now reproduces the committed fixture bytes from `hashlib` without
+  modifying them; Rust retains no external dependencies.
 - Independent byte-aligned SHA3-256/512 and SHAKE128/256 test vectors at
   rate − 1, rate, and rate + 1 input bytes. Check every two-part absorb
   split, plus repeated SHAKE squeezing across two output rate boundaries.

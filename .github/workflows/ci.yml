@@ -36,6 +36,8 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy, rustfmt
+      - name: Independent FIPS 202 fixture reproduction
+        run: python3 scripts/generate_fips202_vectors.py --check
       - name: Format
         run: cargo fmt --all -- --check
       - name: Format (parameter-set implementations pulled in with include!)
