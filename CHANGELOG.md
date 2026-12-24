@@ -7,6 +7,10 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Check all 3,672 two-part output splits of the independent SHAKE vectors
+  with bytewise absorption, zero-length fragments, guarded output subslices
+  and bytewise squeezing. Also check SHA3 with bytewise and empty absorb
+  fragments; existing fixtures and library code are unchanged.
 - Extend independent FIPS 202 fixtures to the second absorb rate boundary:
   24 vectors in total, with every two-part split and exact length inventory.
   CI now reproduces the committed fixture bytes from `hashlib` without
