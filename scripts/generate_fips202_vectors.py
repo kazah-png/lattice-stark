@@ -25,12 +25,14 @@ def generate():
         ("shake_128", 168),
         ("shake_256", 136),
     ):
-        for boundary in (rate, 2 * rate):
-            for size in (boundary - 1, boundary, boundary + 1):
-                message = bytes((17 * i + 3) % 256 for i in range(size))
-                digest = getattr(hashlib, name)(message)
-                output = digest.hexdigest(2 * rate + 1) if name.startswith("shake") else digest.hexdigest()
-                lines.extend(("", f"[{name}]", f"length = {size}", f"output = {output}"))
+        sizes = [0, 1, 7, 8, 9]
+        for boundary in (rate, 2 * rate, 3 * rate):
+            sizes.extend((boundary - 1, boundary, boundary + 1))
+        for size in sizes:
+            message = bytes((17 * i + 3) % 256 for i in range(size))
+            digest = getattr(hashlib, name)(message)
+            output = digest.hexdigest(2 * rate + 1) if name.startswith("shake") else digest.hexdigest()
+            lines.extend(("", f"[{name}]", f"length = {size}", f"output = {output}"))
     return ("\n".join(lines) + "\n").encode("ascii")
 
 
@@ -50,7 +52,7 @@ def main():
     if actual != expected:
         print("FIPS 202 fixtures differ; regenerate and review the diff.", file=sys.stderr)
         return 1
-    print("FIPS 202 boundary fixtures match hashlib (24 vectors).")
+    print("FIPS 202 boundary fixtures match hashlib (56 vectors).")
     return 0
 
 

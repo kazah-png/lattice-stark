@@ -7,6 +7,10 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Extend the independent FIPS 202 inventory to 56 vectors, including
+  empty, short and third-rate-boundary inputs, without changing the
+  original 24. Check all 8,568 fresh SHAKE output prefix lengths with
+  guarded slices, including zero and no-input-fragment calls.
 - Check all 3,672 two-part output splits of the independent SHAKE vectors
   with bytewise absorption, zero-length fragments, guarded output subslices
   and bytewise squeezing. Also check SHA3 with bytewise and empty absorb
