@@ -235,3 +235,129 @@ fn shake_every_fresh_output_prefix() {
     }
     assert_eq!(cases, 8568);
 }
+
+const PARTITION_CASES: usize = 64;
+type HashFixture = fn(&[&[u8]]) -> Vec<u8>;
+
+/// Reproducible, bounded multi-fragment schedules for the existing known-answer
+/// messages. The first eight schedules repeatedly straddle byte/lane/rate
+/// boundaries; the remainder vary chunk lengths with a test-only counter.
+fn partition_lengths(total: usize, rate: usize, case: usize) -> Vec<usize> {
+    let edge = [1, 7, 8, 9, rate - 1, rate, rate + 1, 2 * rate + 1];
+    let mut state = 0x7ab1_20f5u32 ^ (case as u32).wrapping_mul(0x9e37_79b9);
+    let mut lengths = vec![0];
+    let mut left = total;
+    while left != 0 {
+        state = state.wrapping_mul(1664525).wrapping_add(1013904223);
+        let desired = if case < edge.len() { edge[case] } else { 1 + (state as usize % (rate + 9)) };
+        let length = desired.min(left);
+        lengths.push(length);
+        lengths.push(0);
+        left -= length;
+    }
+    assert_eq!(lengths.iter().sum::<usize>(), total);
+    lengths
+}
+
+fn input_parts(input: &[u8], rate: usize, case: usize) -> Vec<&[u8]> {
+    let mut cursor = 0;
+    partition_lengths(input.len(), rate, case)
+        .into_iter()
+        .map(|length| {
+            let start = cursor;
+            cursor += length;
+            &input[start..cursor]
+        })
+        .collect()
+}
+
+#[test]
+fn sha3_mixed_multi_fragment_schedules() {
+    let mut cases = 0;
+    for vector in parse_kat(FIXTURES) {
+        let (rate, hash): (usize, HashFixture) = match vector.kind.as_str() {
+            "sha3_256" => (136, |parts| sha3_256(parts).to_vec()),
+            "sha3_512" => (72, |parts| sha3_512(parts).to_vec()),
+            "shake_128" | "shake_256" => continue,
+            other => panic!("unknown vector kind {other}"),
+        };
+        let input = message(vector.get("length").parse().unwrap());
+        let expected = vector.bytes("output");
+        for case in 0..PARTITION_CASES {
+            // Different odd/even offsets within a larger input allocation.
+            let prefix = case % 8 + 1;
+            let mut guarded = vec![0x6d; prefix + input.len() + 9];
+            guarded[prefix..prefix + input.len()].copy_from_slice(&input);
+            let parts = input_parts(&guarded[prefix..prefix + input.len()], rate, case);
+            assert_eq!(hash(&parts), expected, "{} length {} schedule {case}", vector.kind, input.len());
+            cases += 1;
+        }
+    }
+    assert_eq!(cases, 28 * PARTITION_CASES);
+}
+
+/// Each squeeze call writes to a separate, variably offset scratch slice,
+/// rather than two adjacent slices in the final output buffer. Compare the
+/// produced bytes to the independent stream at each call and check both guards.
+macro_rules! check_xof_mixed_partitions {
+    ($ty:ty, $input:expr, $expected:expr) => {{
+        let input = $input;
+        let expected = $expected;
+        let rate = <$ty>::RATE;
+        for case in 0..PARTITION_CASES {
+            let prefix = case % 8 + 1;
+            let mut source = vec![0x6d; prefix + input.len() + 9];
+            source[prefix..prefix + input.len()].copy_from_slice(input);
+            let parts = input_parts(&source[prefix..prefix + input.len()], rate, case);
+            let mut xof = <$ty>::new();
+            for part in &parts {
+                xof.absorb(part);
+            }
+            let mut cursor = 0;
+            // Shift the schedule independently of the absorb layout.
+            for (step, length) in
+                partition_lengths(expected.len(), rate, (case + 23) % PARTITION_CASES).into_iter().enumerate()
+            {
+                let start = (case + step) % 8 + 1;
+                let end = start + length;
+                let mut scratch = vec![0xa7; end + 9];
+                let want = &expected[cursor..cursor + length];
+                for (byte, reference) in scratch[start..end].iter_mut().zip(want) {
+                    *byte = !reference;
+                }
+                xof.squeeze(&mut scratch[start..end]);
+                assert_eq!(
+                    &scratch[start..end],
+                    want,
+                    "SHAKE rate {rate} input {} schedule {case} step {step}",
+                    input.len()
+                );
+                assert!(scratch[..start].iter().chain(&scratch[end..]).all(|&b| b == 0xa7));
+                cursor += length;
+            }
+            assert_eq!(cursor, expected.len());
+
+            // The one-shot fragmented API must match the same known answer.
+            let mut output: Vec<_> = expected.iter().map(|b| !b).collect();
+            <$ty>::digest_into(&parts, &mut output);
+            assert_eq!(output, expected, "SHAKE rate {rate} digest schedule {case}");
+        }
+    }};
+}
+
+#[test]
+fn shake_mixed_input_and_independent_output_schedules() {
+    let mut cases = 0;
+    for vector in parse_kat(FIXTURES) {
+        let input = message(vector.get("length").parse().unwrap());
+        let expected = vector.bytes("output");
+        match vector.kind.as_str() {
+            "shake_128" => check_xof_mixed_partitions!(Shake128, &input, expected),
+            "shake_256" => check_xof_mixed_partitions!(Shake256, &input, expected),
+            "sha3_256" | "sha3_512" => continue,
+            other => panic!("unknown vector kind {other}"),
+        }
+        cases += PARTITION_CASES;
+    }
+    assert_eq!(cases, 28 * PARTITION_CASES);
+}

@@ -7,6 +7,10 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Check 3,584 deterministic multi-fragment schedules across the existing
+  56 independent SHA-3/SHAKE fixtures. SHAKE checks independently
+  partitioned reads into separate guarded slices and the fragmented one-shot
+  API. No library, dependency or vector changes.
 - Extend the independent FIPS 202 inventory to 56 vectors, including
   empty, short and third-rate-boundary inputs, without changing the
   original 24. Check all 8,568 fresh SHAKE output prefix lengths with
