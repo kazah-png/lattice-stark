@@ -7,6 +7,13 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Eight independent FIPS 202 long-stream known answers: 65,537 and
+  1,000,000 input bytes for every supported SHA-3/SHAKE function, with
+  4,097 SHAKE output bytes each. Check 32 fragmented input layouts,
+  one-shot values and independently partitioned, guarded incremental
+  output. The fixture check now reproduces both inventories; all
+  original boundary bytes, library algorithms and dependencies remain
+  unchanged.
 - Check 3,584 deterministic multi-fragment schedules across the existing
   56 independent SHA-3/SHAKE fixtures. SHAKE checks independently
   partitioned reads into separate guarded slices and the fragmented one-shot
