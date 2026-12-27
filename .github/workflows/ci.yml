@@ -36,6 +36,8 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy, rustfmt
+      - name: Fixture checker regression tests
+        run: python3 -m unittest discover -s scripts -p "test_*.py"
       - name: Independent FIPS 202 fixture reproduction
         run: python3 scripts/generate_fips202_vectors.py --check
       - name: Format

@@ -7,6 +7,12 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Six portable regression tests for the FIPS 202 fixture checker, including
+  exact byte offsets, truncated and oversized files, simultaneous inventory
+  failures, unrelated working directories and read-only behaviour. The
+  checker now reports every failing inventory and bounds reads to the
+  expected length plus one byte; CI runs these tests separately. No fixture
+  bytes or library implementation changed.
 - Eight independent FIPS 202 long-stream known answers: 65,537 and
   1,000,000 input bytes for every supported SHA-3/SHAKE function, with
   4,097 SHAKE output bytes each. Check 32 fragmented input layouts,

@@ -9,6 +9,7 @@ Use --check to verify the committed fixtures without writing anything.
 import argparse
 import hashlib
 from pathlib import Path
+import stat
 import sys
 
 
@@ -53,6 +54,47 @@ def generate_long():
     return ("\n".join(lines) + "\n").encode("ascii")
 
 
+def check_fixture(path, expected):
+    """Check exact bytes with a bounded read and a useful first-difference offset."""
+    try:
+        # Fixed fixture files should be ordinary files, not devices or pipes.
+        if not stat.S_ISREG(path.stat().st_mode):
+            print(f"Cannot read FIPS 202 fixtures {path.name}: not a regular file.", file=sys.stderr)
+            return False
+        with path.open("rb") as stream:
+            # One extra byte suffices to detect trailing content. Do not
+            # allocate memory proportional to an unexpectedly large fixture.
+            actual = stream.read(len(expected) + 1)
+    except OSError as error:
+        print(f"Cannot read FIPS 202 fixtures {path.name}: {error}", file=sys.stderr)
+        return False
+    if actual == expected:
+        return True
+
+    offset = next((i for i, (a, b) in enumerate(zip(actual, expected)) if a != b),
+                  min(len(actual), len(expected)))
+    if offset == len(actual):
+        detail = "file ended early"
+    elif offset == len(expected):
+        detail = "unexpected trailing content"
+    else:
+        detail = "different byte"
+    print(f"FIPS 202 fixtures {path.name} differ at byte {offset} ({detail}); "
+          "regenerate and review the diff.", file=sys.stderr)
+    return False
+
+
+def check_fixtures(fixtures):
+    # Report every failing inventory in one run instead of returning at
+    # the first problem. In particular, never hide the long-stream report
+    # when only the boundary file was repaired.
+    matched = True
+    for path, expected in fixtures:
+        if not check_fixture(path, expected):
+            matched = False
+    return matched
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
@@ -62,15 +104,8 @@ def main():
     if not args.check:
         sys.stdout.buffer.write(generate_long() if args.long else generate())
         return 0
-    for path, expected in ((FIXTURES, generate()), (LONG_FIXTURES, generate_long())):
-        try:
-            actual = path.read_bytes()
-        except OSError as error:
-            print(f"Cannot read FIPS 202 fixtures {path.name}: {error}", file=sys.stderr)
-            return 1
-        if actual != expected:
-            print(f"FIPS 202 fixtures {path.name} differ; regenerate and review the diff.", file=sys.stderr)
-            return 1
+    if not check_fixtures(((FIXTURES, generate()), (LONG_FIXTURES, generate_long()))):
+        return 1
     print("FIPS 202 fixtures match hashlib (56 boundary and 8 long-stream vectors).")
     return 0
 
