@@ -4,6 +4,7 @@ from contextlib import redirect_stderr
 from io import StringIO
 from pathlib import Path
 import shutil
+import os
 import subprocess
 import sys
 import tempfile
@@ -60,32 +61,113 @@ class FixtureCheckerTests(unittest.TestCase):
         self.file.write_bytes(self.expected)
         with self.file.open("ab") as stream:
             stream.truncate(16 * 1024 * 1024)
-        original_open = Path.open
+        original_read = os.read
         reads = []
 
-        class Spy:
-            def __init__(self, stream):
-                self.stream = stream
-
-            def __enter__(self):
-                self.stream.__enter__()
-                return self
-
-            def __exit__(self, *exc):
-                return self.stream.__exit__(*exc)
-
-            def read(self, n):
-                reads.append(n)
-                return self.stream.read(n)
-
-        def open_spy(path, *args, **kwargs):
-            return Spy(original_open(path, *args, **kwargs))
+        def read_spy(fd, n):
+            reads.append(n)
+            return original_read(fd, n)
 
         errors = StringIO()
-        with patch.object(Path, "open", open_spy), redirect_stderr(errors):
+        with patch.object(os, "read", read_spy), redirect_stderr(errors):
             self.assertFalse(vectors.check_fixture(self.file, self.expected))
         self.assertEqual(reads, [len(self.expected)+1])
         self.assertEqual(self.file.stat().st_size, 16 * 1024 * 1024)
+
+    def test_short_reads_are_assembled_with_one_extra_byte_limit(self):
+        for suffix in (b"", b"x"):
+            self.file.write_bytes(self.expected+suffix)
+            reads = []
+            original_read = os.read
+
+            def read_short(fd, n):
+                data = original_read(fd, min(n, 2))
+                reads.append((n, len(data)))
+                return data
+
+            errors = StringIO()
+            with patch.object(os, "read", read_short), redirect_stderr(errors):
+                self.assertEqual(vectors.check_fixture(self.file, self.expected), not suffix)
+            self.assertLessEqual(sum(count for _, count in reads),len(self.expected)+1)
+            self.assertEqual([n for n,_ in reads],[9,7,5,3,1])
+            self.assertEqual(self.file.read_bytes(),self.expected+suffix)
+
+    def test_never_reads_final_symlinks_or_special_entries(self):
+        target = self.root / "target.kat"
+        target.write_bytes(self.expected)
+        for link_target in (target, self.root / "absent.kat"):
+            try:
+                self.file.symlink_to(link_target)
+            except (OSError, NotImplementedError):
+                self.skipTest("symlink creation unavailable")
+            errors=StringIO()
+            with patch.object(os,"open",side_effect=AssertionError("unexpected open")), redirect_stderr(errors):
+                self.assertFalse(vectors.check_fixture(self.file,self.expected))
+            self.assertIn("not a regular file",errors.getvalue())
+            self.file.unlink()
+        self.assertEqual(target.read_bytes(),self.expected)
+        if hasattr(os,"mkfifo"):
+            os.mkfifo(self.file)
+            with patch.object(os,"open",side_effect=AssertionError("unexpected open")), redirect_stderr(StringIO()):
+                self.assertFalse(vectors.check_fixture(self.file,self.expected))
+
+    def test_replacement_before_open_detected_without_read(self):
+        self.file.write_bytes(self.expected)
+        replacement = self.root / "replacement.kat"
+        replacement.write_bytes(self.expected)
+        actual_open=os.open
+        def replaced(path, flags):
+            os.replace(replacement,path)
+            return actual_open(path,flags)
+        errors=StringIO()
+        with patch.object(os,"open",replaced), patch.object(os,"read",side_effect=AssertionError("unexpected read")), redirect_stderr(errors):
+            self.assertFalse(vectors.check_fixture(self.file,self.expected))
+        self.assertIn("fixture changed before reading",errors.getvalue())
+        self.assertEqual(self.file.read_bytes(),self.expected)
+
+    @unittest.skipUnless(hasattr(os,"mkfifo") and hasattr(os,"O_NONBLOCK"),"nonblocking FIFO unavailable")
+    def test_fifo_replacement_before_open_does_not_wait(self):
+        self.file.write_bytes(self.expected)
+        fifo=self.root / "replacement"
+        os.mkfifo(fifo)
+        actual_open=os.open
+        def replaced(path, flags):
+            self.assertTrue(flags & os.O_NONBLOCK)
+            os.replace(fifo,path)
+            return actual_open(path,flags)
+        errors=StringIO()
+        with patch.object(os,"open",replaced), patch.object(os,"read",side_effect=AssertionError("unexpected read")), redirect_stderr(errors):
+            self.assertFalse(vectors.check_fixture(self.file,self.expected))
+        self.assertIn("fixture changed before reading",errors.getvalue())
+
+    def test_changes_during_read_rejected_and_descriptor_closed(self):
+        for kind in ("append","replace","remove"):
+            with self.subTest(kind=kind):
+                self.file.write_bytes(self.expected)
+                replacement=self.root / "replacement"
+                replacement.write_bytes(self.expected)
+                actual_read=os.read
+                actual_close=os.close
+                descriptor=[]
+                def changed(fd,n):
+                    data=actual_read(fd,n)
+                    if kind=="append":
+                        with self.file.open("ab") as stream:stream.write(b"x")
+                    elif kind=="replace":
+                        os.replace(replacement,self.file)
+                    else:
+                        self.file.unlink()
+                    return data
+                def closed(fd):
+                    descriptor.append(fd)
+                    actual_close(fd)
+                errors=StringIO()
+                with patch.object(os,"read",changed), patch.object(os,"close",closed), redirect_stderr(errors):
+                    self.assertFalse(vectors.check_fixture(self.file,self.expected))
+                self.assertIn("Cannot read FIPS 202 fixtures",errors.getvalue())
+                self.assertEqual(len(descriptor),1)
+                with self.assertRaises(OSError):
+                    os.fstat(descriptor[0])
 
     def test_all_failures_reported_without_rewriting(self):
         missing = self.root / "missing.kat"

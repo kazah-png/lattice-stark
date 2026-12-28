@@ -8,6 +8,7 @@ Use --check to verify the committed fixtures without writing anything.
 
 import argparse
 import hashlib
+import os
 from pathlib import Path
 import stat
 import sys
@@ -54,17 +55,49 @@ def generate_long():
     return ("\n".join(lines) + "\n").encode("ascii")
 
 
+def _fixture_signature(info):
+    # Atime is deliberately excluded: reading may update it.
+    return (info.st_dev, info.st_ino, info.st_mode, info.st_size,
+            info.st_mtime_ns, info.st_ctime_ns)
+
+
+def _read_fixture(path, limit):
+    """Read at most limit bytes from one observed ordinary file."""
+    before = path.lstat()
+    if not stat.S_ISREG(before.st_mode):
+        raise OSError("not a regular file")
+    signature = _fixture_signature(before)
+    # O_NOFOLLOW refuses a replaced final symlink where supported.
+    # O_NONBLOCK prevents waiting on a FIFO substituted before open.
+    flags = (os.O_RDONLY | getattr(os, "O_NONBLOCK", 0)
+             | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_BINARY", 0)
+             | getattr(os, "O_CLOEXEC", 0))
+    fd = os.open(path, flags)
+    try:
+        if _fixture_signature(os.fstat(fd)) != signature:
+            raise OSError("fixture changed before reading")
+        # A regular-file read may be short. Continue only up to the
+        # requested limit, without buffering or reading a trailing extent.
+        data = bytearray()
+        while len(data) < limit:
+            chunk = os.read(fd, limit - len(data))
+            if not chunk:
+                break
+            data.extend(chunk)
+        if (_fixture_signature(os.fstat(fd)) != signature
+                or _fixture_signature(path.lstat()) != signature):
+            raise OSError("fixture changed while reading")
+        return bytes(data)
+    finally:
+        os.close(fd)
+
+
 def check_fixture(path, expected):
     """Check exact bytes with a bounded read and a useful first-difference offset."""
     try:
-        # Fixed fixture files should be ordinary files, not devices or pipes.
-        if not stat.S_ISREG(path.stat().st_mode):
-            print(f"Cannot read FIPS 202 fixtures {path.name}: not a regular file.", file=sys.stderr)
-            return False
-        with path.open("rb") as stream:
-            # One extra byte suffices to detect trailing content. Do not
-            # allocate memory proportional to an unexpectedly large fixture.
-            actual = stream.read(len(expected) + 1)
+        # One extra byte suffices to detect trailing content. Do not
+        # allocate memory proportional to an unexpectedly large fixture.
+        actual = _read_fixture(path, len(expected) + 1)
     except OSError as error:
         print(f"Cannot read FIPS 202 fixtures {path.name}: {error}", file=sys.stderr)
         return False

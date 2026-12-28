@@ -7,6 +7,14 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Read checked fixture bytes from a single observed regular-file descriptor.
+  Reject final symlinks, nonregular entries and observed identity/metadata
+  changes; use nonblocking/no-follow flags when available. Assemble short
+  reads within the existing expected-length-plus-one limit. Five additional
+  inert regressions cover short reads, symlink/pipe rejection, replacement
+  before open, concurrent mutation/replacement and descriptor cleanup.
+  No fixture bytes, generator algorithms or library implementation changed.
+
 - Six portable regression tests for the FIPS 202 fixture checker, including
   exact byte offsets, truncated and oversized files, simultaneous inventory
   failures, unrelated working directories and read-only behaviour. The
