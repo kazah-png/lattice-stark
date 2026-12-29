@@ -61,12 +61,19 @@ def _fixture_signature(info):
             info.st_mtime_ns, info.st_ctime_ns)
 
 
-def _read_fixture(path, limit):
-    """Read at most limit bytes from one observed ordinary file."""
-    before = path.lstat()
-    if not stat.S_ISREG(before.st_mode):
+def _fixture_metadata(path):
+    info = path.lstat()
+    if not stat.S_ISREG(info.st_mode):
         raise OSError("not a regular file")
-    signature = _fixture_signature(before)
+    return _fixture_signature(info)
+
+
+def _read_fixture(path, limit, *, signature=None):
+    """Read at most limit bytes from one observed ordinary file."""
+    before = _fixture_metadata(path)
+    if signature is not None and before != signature:
+        raise OSError("fixture changed before reading")
+    signature = before
     # O_NOFOLLOW refuses a replaced final symlink where supported.
     # O_NONBLOCK prevents waiting on a FIFO substituted before open.
     flags = (os.O_RDONLY | getattr(os, "O_NONBLOCK", 0)
@@ -92,12 +99,12 @@ def _read_fixture(path, limit):
         os.close(fd)
 
 
-def check_fixture(path, expected):
+def check_fixture(path, expected, *, signature=None):
     """Check exact bytes with a bounded read and a useful first-difference offset."""
     try:
         # One extra byte suffices to detect trailing content. Do not
         # allocate memory proportional to an unexpectedly large fixture.
-        actual = _read_fixture(path, len(expected) + 1)
+        actual = _read_fixture(path, len(expected) + 1, signature=signature)
     except OSError as error:
         print(f"Cannot read FIPS 202 fixtures {path.name}: {error}", file=sys.stderr)
         return False
@@ -118,12 +125,34 @@ def check_fixture(path, expected):
 
 
 def check_fixtures(fixtures):
-    # Report every failing inventory in one run instead of returning at
-    # the first problem. In particular, never hide the long-stream report
-    # when only the boundary file was repaired.
-    matched = True
+    # Observe all requested entries before reading any of them. Preserve
+    # per-file diagnostics and never accept a file created/replaced after
+    # the initial observation, even if its replacement has matching bytes.
+    inventory = []
     for path, expected in fixtures:
-        if not check_fixture(path, expected):
+        try:
+            inventory.append((path, expected, _fixture_metadata(path), None))
+        except OSError as error:
+            inventory.append((path, expected, None, error))
+    matched = True
+    verified = []
+    for path, expected, signature, error in inventory:
+        if error is not None:
+            print(f"Cannot read FIPS 202 fixtures {path.name}: {error}", file=sys.stderr)
+            matched = False
+        elif check_fixture(path, expected, signature=signature):
+            verified.append((path, signature))
+        else:
+            matched = False
+    # A previously matched entry may have changed while checking a later
+    # one. Reobserve every successful entry before reporting overall
+    # success; this is a metadata check, not an atomic snapshot.
+    for path, signature in verified:
+        try:
+            if _fixture_metadata(path) != signature:
+                raise OSError("fixture changed during inventory check")
+        except OSError as error:
+            print(f"Cannot read FIPS 202 fixtures {path.name}: {error}", file=sys.stderr)
             matched = False
     return matched
 

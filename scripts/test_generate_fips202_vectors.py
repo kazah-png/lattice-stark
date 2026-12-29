@@ -188,6 +188,91 @@ class FixtureCheckerTests(unittest.TestCase):
         self.assertFalse(missing.exists())
         self.assertTrue(directory.is_dir())
 
+    def test_inventory_accepts_one_shot_iterable_without_writes(self):
+        second=self.root/"second.kat"
+        self.file.write_bytes(self.expected);second.write_bytes(b"other")
+        before=[vectors._fixture_metadata(path) for path in (self.file,second)]
+        errors=StringIO()
+        with redirect_stderr(errors):
+            self.assertTrue(vectors.check_fixtures(
+                (entry for entry in ((self.file,self.expected),(second,b"other")))))
+        self.assertEqual(errors.getvalue(),"")
+        self.assertEqual(before,[vectors._fixture_metadata(path) for path in (self.file,second)])
+        self.assertEqual((self.file.read_bytes(),second.read_bytes()),(self.expected,b"other"))
+
+    def test_later_entry_replaced_before_its_own_open(self):
+        second=self.root/"second.kat";replacement=self.root/"replacement"
+        self.file.write_bytes(self.expected);second.write_bytes(b"other")
+        replacement.write_bytes(b"other")
+        original=vectors._read_fixture
+        def read(path,limit,**kwargs):
+            result=original(path,limit,**kwargs)
+            if path==self.file:os.replace(replacement,second)
+            return result
+        errors=StringIO()
+        with patch.object(vectors,"_read_fixture",read),redirect_stderr(errors):
+            self.assertFalse(vectors.check_fixtures(((self.file,self.expected),(second,b"other"))))
+        self.assertIn("second.kat: fixture changed before reading",errors.getvalue())
+        self.assertEqual(second.read_bytes(),b"other")
+
+    def test_earlier_match_replaced_removed_or_extended_during_later_read(self):
+        second=self.root/"second.kat"
+        second.write_bytes(b"other")
+        for kind in ("replace","remove","extend"):
+            with self.subTest(kind=kind):
+                self.file.write_bytes(self.expected)
+                replacement=self.root/"replacement"
+                replacement.write_bytes(self.expected)
+                original=vectors._read_fixture
+                def read(path,limit,**kwargs):
+                    result=original(path,limit,**kwargs)
+                    if path==second:
+                        if kind=="replace":os.replace(replacement,self.file)
+                        elif kind=="remove":self.file.unlink()
+                        else:self.file.write_bytes(self.expected+b"x")
+                    return result
+                errors=StringIO()
+                with patch.object(vectors,"_read_fixture",read),redirect_stderr(errors):
+                    self.assertFalse(vectors.check_fixtures(((self.file,self.expected),(second,b"other"))))
+                self.assertIn("Cannot read FIPS 202 fixtures fixture.kat:",errors.getvalue())
+                self.assertNotIn("second.kat",errors.getvalue())
+                self.assertEqual(second.read_bytes(),b"other")
+
+    def test_initially_missing_entry_not_accepted_if_created_later(self):
+        second=self.root/"second.kat"
+        self.file.write_bytes(self.expected)
+        original=vectors._read_fixture;observed=[]
+        def read(path,limit,**kwargs):
+            observed.append(path)
+            result=original(path,limit,**kwargs)
+            if path==self.file:second.write_bytes(b"other")
+            return result
+        errors=StringIO()
+        with patch.object(vectors,"_read_fixture",read),redirect_stderr(errors):
+            self.assertFalse(vectors.check_fixtures(((self.file,self.expected),(second,b"other"))))
+        self.assertEqual(observed,[self.file])
+        self.assertIn("Cannot read FIPS 202 fixtures second.kat:",errors.getvalue())
+
+    def test_final_recheck_and_initial_mismatch_both_reported(self):
+        second=self.root/"second.kat";third=self.root/"third.kat"
+        self.file.write_bytes(self.expected);second.write_bytes(b"bad")
+        third.write_bytes(b"third")
+        original=vectors._read_fixture
+        def read(path,limit,**kwargs):
+            result=original(path,limit,**kwargs)
+            if path==third:
+                self.file.write_bytes(self.expected+b"x")
+            return result
+        errors=StringIO()
+        with patch.object(vectors,"_read_fixture",read),redirect_stderr(errors):
+            self.assertFalse(vectors.check_fixtures(((self.file,self.expected),(second,b"good"),
+                                                     (third,b"third"))))
+        lines=errors.getvalue().splitlines()
+        self.assertEqual(len(lines),2)
+        self.assertIn("second.kat differ at byte 0",lines[0])
+        self.assertIn("fixture.kat: fixture changed during inventory check",lines[1])
+        self.assertEqual(third.read_bytes(),b"third")
+
     def test_cli_from_unrelated_directory_and_two_independent_failures(self):
         repo=self.root/"repo"; scripts=repo/"scripts"; data=repo/"tests"/"data"
         scripts.mkdir(parents=True);data.mkdir(parents=True)

@@ -7,6 +7,14 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Observe both requested fixture entries before reading either, and
+  recheck each matching entry after the full inventory pass. Reject
+  replacements (including same-content replacements), disappearance
+  or observed metadata changes between reads while preserving
+  independent diagnostics. Five portable inert tests cover one-shot
+  inventories and changes before, during and after individual reads.
+  No fixture bytes, generator algorithms or library implementation changed.
+
 - Read checked fixture bytes from a single observed regular-file descriptor.
   Reject final symlinks, nonregular entries and observed identity/metadata
   changes; use nonblocking/no-follow flags when available. Assemble short
