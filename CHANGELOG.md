@@ -7,6 +7,13 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Emit a versioned per-fixture JSON report with `--check --json`,
+  including first differing byte or null, stable status codes and the
+  final inventory recheck outcome. Retain the plain diagnostics and
+  exit status; no vector bytes, generator algorithms or library
+  implementation changed. Three inert report regressions and extended
+  CLI checks cover matching and independently failing entries.
+
 - Observe both requested fixture entries before reading either, and
   recheck each matching entry after the full inventory pass. Reject
   replacements (including same-content replacements), disappearance

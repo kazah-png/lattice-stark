@@ -4,6 +4,7 @@ from contextlib import redirect_stderr
 from io import StringIO
 from pathlib import Path
 import shutil
+import json
 import os
 import subprocess
 import sys
@@ -273,6 +274,71 @@ class FixtureCheckerTests(unittest.TestCase):
         self.assertIn("fixture.kat: fixture changed during inventory check",lines[1])
         self.assertEqual(third.read_bytes(),b"third")
 
+    def test_report_exact_order_and_failure_codes(self):
+        cases = (("same.kat", b"abc", "match", None),
+                 ("different.kat", b"axc", "different_byte", 1),
+                 ("short.kat", b"ab", "truncated", 2),
+                 ("long.kat", b"abcd", "trailing", 3),
+                 ("missing.kat", None, "read_error", None))
+        paths = []
+        for name, data, _, _ in cases:
+            path = self.root / name
+            paths.append(path)
+            if data is not None:
+                path.write_bytes(data)
+        errors = []
+        result = vectors.fixture_report(((path, b"abc") for path in paths),
+                                        diagnostic=errors.append)
+        self.assertEqual(result, {"schema_version": 1, "matched": False,
+            "entries": [{"file": name, "expected_bytes": 3, "status": status,
+                         "first_difference": offset}
+                        for name, _, status, offset in cases]})
+        self.assertEqual(len(errors), 4)
+        self.assertNotIn(str(self.root), json.dumps(result))
+        self.assertEqual([p.read_bytes() if p.exists() else None for p in paths],
+                         [data for _, data, _, _ in cases])
+
+    def test_report_final_inventory_change_replaces_match_in_place(self):
+        second = self.root / "second.kat"
+        self.file.write_bytes(self.expected)
+        second.write_bytes(b"other")
+        original = vectors._read_fixture
+        def read(path, limit, **kwargs):
+            result = original(path, limit, **kwargs)
+            if path == second:
+                self.file.write_bytes(self.expected + b"x")
+            return result
+        errors = []
+        with patch.object(vectors, "_read_fixture", read):
+            report = vectors.fixture_report(((self.file,self.expected), (second,b"other")),
+                                            diagnostic=errors.append)
+        self.assertEqual(report, {"schema_version": 1, "matched": False,
+            "entries": [{"file": self.file.name, "expected_bytes": len(self.expected),
+                         "status": "inventory_changed", "first_difference": None},
+                        {"file": second.name, "expected_bytes": 5,
+                         "status": "match", "first_difference": None}]})
+        self.assertEqual(len(errors), 1)
+        self.assertIn("fixture changed during inventory check", errors[0])
+
+    def test_report_read_failure_and_matching_entry_without_missing_rows(self):
+        self.file.write_bytes(self.expected)
+        second = self.root / "second.kat"
+        second.write_bytes(b"other")
+        original = vectors._read_fixture
+        def read(path, limit, **kwargs):
+            if path == self.file:
+                raise OSError("inert read failure")
+            return original(path, limit, **kwargs)
+        diagnostics = []
+        with patch.object(vectors, "_read_fixture", read):
+            report = vectors.fixture_report(((self.file, self.expected), (second, b"other")),
+                                            diagnostic=diagnostics.append)
+        self.assertFalse(report["matched"])
+        self.assertEqual([row["status"] for row in report["entries"]], ["read_error", "match"])
+        self.assertEqual([row["first_difference"] for row in report["entries"]], [None,None])
+        self.assertEqual(len(diagnostics), 1)
+        self.assertNotIn("inert read failure", json.dumps(report))
+
     def test_cli_from_unrelated_directory_and_two_independent_failures(self):
         repo=self.root/"repo"; scripts=repo/"scripts"; data=repo/"tests"/"data"
         scripts.mkdir(parents=True);data.mkdir(parents=True)
@@ -288,6 +354,18 @@ class FixtureCheckerTests(unittest.TestCase):
         success=run("--check")
         self.assertEqual(success.returncode,0,success.stderr)
         self.assertIn(b"56 boundary and 8 long-stream",success.stdout)
+        structured=run("--check","--json")
+        self.assertEqual(structured.returncode,0,structured.stderr)
+        self.assertEqual(structured.stderr,b"")
+        self.assertEqual(json.loads(structured.stdout),{"schema_version":1,"matched":True,
+            "entries":[{"file": p.name,"expected_bytes":p.stat().st_size,"status":"match",
+                        "first_difference":None} for p in (boundary,long)]})
+        for args in (("--json",),("--long","--json")):
+            invalid=run(*args)
+            self.assertEqual(invalid.returncode,2)
+            self.assertEqual(invalid.stdout,b"")
+            self.assertIn(b"--json requires --check",invalid.stderr)
+
         self.assertEqual(run().stdout,boundary.read_bytes())
         self.assertEqual(run("--long").stdout,long.read_bytes())
         saved=boundary.read_bytes()
@@ -298,6 +376,15 @@ class FixtureCheckerTests(unittest.TestCase):
         self.assertEqual(failure.stdout,b"")
         self.assertIn(f"{boundary.name} differ at byte {len(saved)}".encode(),failure.stderr)
         self.assertIn(f"Cannot read FIPS 202 fixtures {long.name}:".encode(),failure.stderr)
+        structured=run("--check","--json")
+        self.assertEqual(structured.returncode,1)
+        self.assertEqual(structured.stderr,failure.stderr)
+        self.assertEqual(json.loads(structured.stdout),{"schema_version":1,"matched":False,
+            "entries":[{"file":boundary.name,"expected_bytes":len(saved),"status":"trailing",
+                        "first_difference":len(saved)},
+                       {"file":long.name,"expected_bytes":len(vectors.generate_long()),
+                        "status":"read_error","first_difference":None}]})
+
         self.assertEqual(boundary.read_bytes(),saved+b"\n")
         self.assertFalse(long.exists())
 

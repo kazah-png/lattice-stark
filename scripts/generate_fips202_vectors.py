@@ -8,6 +8,7 @@ Use --check to verify the committed fixtures without writing anything.
 
 import argparse
 import hashlib
+import json
 import os
 from pathlib import Path
 import stat
@@ -99,32 +100,51 @@ def _read_fixture(path, limit, *, signature=None):
         os.close(fd)
 
 
-def check_fixture(path, expected, *, signature=None):
-    """Check exact bytes with a bounded read and a useful first-difference offset."""
+def _result(path, expected, status, offset=None):
+    return {"file": path.name, "expected_bytes": len(expected),
+            "status": status, "first_difference": offset}
+
+
+def _diagnostic(message):
+    print(message, file=sys.stderr)
+
+
+def _read_error(path, error):
+    return f"Cannot read FIPS 202 fixtures {path.name}: {error}"
+
+
+def _compare_fixture(path, expected, *, signature=None, diagnostic=_diagnostic):
+    """Compare exact bytes once, returning a stable report record."""
     try:
         # One extra byte suffices to detect trailing content. Do not
         # allocate memory proportional to an unexpectedly large fixture.
         actual = _read_fixture(path, len(expected) + 1, signature=signature)
     except OSError as error:
-        print(f"Cannot read FIPS 202 fixtures {path.name}: {error}", file=sys.stderr)
-        return False
+        diagnostic(_read_error(path, error))
+        return _result(path, expected, "read_error")
     if actual == expected:
-        return True
+        return _result(path, expected, "match")
 
     offset = next((i for i, (a, b) in enumerate(zip(actual, expected)) if a != b),
                   min(len(actual), len(expected)))
     if offset == len(actual):
-        detail = "file ended early"
+        status, detail = "truncated", "file ended early"
     elif offset == len(expected):
-        detail = "unexpected trailing content"
+        status, detail = "trailing", "unexpected trailing content"
     else:
-        detail = "different byte"
-    print(f"FIPS 202 fixtures {path.name} differ at byte {offset} ({detail}); "
-          "regenerate and review the diff.", file=sys.stderr)
-    return False
+        status, detail = "different_byte", "different byte"
+    diagnostic(f"FIPS 202 fixtures {path.name} differ at byte {offset} ({detail}); "
+               "regenerate and review the diff.")
+    return _result(path, expected, status, offset=offset)
 
 
-def check_fixtures(fixtures):
+def check_fixture(path, expected, *, signature=None):
+    """Check exact bytes with a bounded read and a useful first-difference offset."""
+    return _compare_fixture(path, expected, signature=signature)["status"] == "match"
+
+
+def fixture_report(fixtures, *, diagnostic=_diagnostic):
+    """Observe and compare the complete inventory, then finalize each result."""
     # Observe all requested entries before reading any of them. Preserve
     # per-file diagnostics and never accept a file created/replaced after
     # the initial observation, even if its replacement has matching bytes.
@@ -134,27 +154,34 @@ def check_fixtures(fixtures):
             inventory.append((path, expected, _fixture_metadata(path), None))
         except OSError as error:
             inventory.append((path, expected, None, error))
-    matched = True
+    entries = []
     verified = []
     for path, expected, signature, error in inventory:
         if error is not None:
-            print(f"Cannot read FIPS 202 fixtures {path.name}: {error}", file=sys.stderr)
-            matched = False
-        elif check_fixture(path, expected, signature=signature):
-            verified.append((path, signature))
+            diagnostic(_read_error(path, error))
+            row = _result(path, expected, "read_error")
         else:
-            matched = False
+            row = _compare_fixture(path, expected, signature=signature, diagnostic=diagnostic)
+            if row["status"] == "match":
+                verified.append((path, signature, row))
+        entries.append(row)
     # A previously matched entry may have changed while checking a later
-    # one. Reobserve every successful entry before reporting overall
-    # success; this is a metadata check, not an atomic snapshot.
-    for path, signature in verified:
+    # one. Update that same report row before reporting overall success.
+    # This is a metadata check, not an atomic snapshot.
+    for path, signature, row in verified:
         try:
             if _fixture_metadata(path) != signature:
                 raise OSError("fixture changed during inventory check")
         except OSError as error:
-            print(f"Cannot read FIPS 202 fixtures {path.name}: {error}", file=sys.stderr)
-            matched = False
-    return matched
+            diagnostic(_read_error(path, error))
+            row["status"] = "inventory_changed"
+    return {"schema_version": 1,
+            "matched": all(row["status"] == "match" for row in entries),
+            "entries": entries}
+
+
+def check_fixtures(fixtures):
+    return fixture_report(fixtures)["matched"]
 
 
 def main():
@@ -162,14 +189,19 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--check", action="store_true", help="compare both committed fixture files")
     mode.add_argument("--long", action="store_true", help="write the long-stream fixtures")
+    parser.add_argument("--json", action="store_true", help="emit a versioned check report")
     args = parser.parse_args()
+    if args.json and not args.check:
+        parser.error("--json requires --check")
     if not args.check:
         sys.stdout.buffer.write(generate_long() if args.long else generate())
         return 0
-    if not check_fixtures(((FIXTURES, generate()), (LONG_FIXTURES, generate_long()))):
-        return 1
-    print("FIPS 202 fixtures match hashlib (56 boundary and 8 long-stream vectors).")
-    return 0
+    report = fixture_report(((FIXTURES, generate()), (LONG_FIXTURES, generate_long())))
+    if args.json:
+        print(json.dumps(report, separators=(",", ":"), ensure_ascii=True))
+    elif report["matched"]:
+        print("FIPS 202 fixtures match hashlib (56 boundary and 8 long-stream vectors).")
+    return 0 if report["matched"] else 1
 
 
 if __name__ == "__main__":
