@@ -143,7 +143,7 @@ def check_fixture(path, expected, *, signature=None):
     return _compare_fixture(path, expected, signature=signature)["status"] == "match"
 
 
-def fixture_report(fixtures, *, diagnostic=_diagnostic):
+def fixture_report(fixtures, *, diagnostic=_diagnostic, fingerprint=False):
     """Observe and compare the complete inventory, then finalize each result."""
     # Observe all requested entries before reading any of them. Preserve
     # per-file diagnostics and never accept a file created/replaced after
@@ -175,6 +175,14 @@ def fixture_report(fixtures, *, diagnostic=_diagnostic):
         except OSError as error:
             diagnostic(_read_error(path, error))
             row["status"] = "inventory_changed"
+    if fingerprint:
+        # Hash only the already-generated expected bytes. A surviving
+        # exact match establishes that the observed fixture had this digest;
+        # never claim a digest of a partial, unreadable or invalidated read.
+        for (_, expected, _, _), row in zip(inventory, entries):
+            digest = hashlib.sha256(expected).hexdigest()
+            row["expected_sha256"] = digest
+            row["matched_sha256"] = digest if row["status"] == "match" else None
     return {"schema_version": 1,
             "matched": all(row["status"] == "match" for row in entries),
             "entries": entries}
@@ -190,13 +198,18 @@ def main():
     mode.add_argument("--check", action="store_true", help="compare both committed fixture files")
     mode.add_argument("--long", action="store_true", help="write the long-stream fixtures")
     parser.add_argument("--json", action="store_true", help="emit a versioned check report")
+    parser.add_argument("--fingerprint", action="store_true",
+                        help="include SHA-256 comparison fingerprints in the JSON report")
     args = parser.parse_args()
     if args.json and not args.check:
         parser.error("--json requires --check")
+    if args.fingerprint and not (args.check and args.json):
+        parser.error("--fingerprint requires --check --json")
     if not args.check:
         sys.stdout.buffer.write(generate_long() if args.long else generate())
         return 0
-    report = fixture_report(((FIXTURES, generate()), (LONG_FIXTURES, generate_long())))
+    report = fixture_report(((FIXTURES, generate()), (LONG_FIXTURES, generate_long())),
+                            fingerprint=args.fingerprint)
     if args.json:
         print(json.dumps(report, separators=(",", ":"), ensure_ascii=True))
     elif report["matched"]:

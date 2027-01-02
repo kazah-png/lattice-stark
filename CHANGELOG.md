@@ -7,6 +7,13 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Optionally include reference SHA-256 and exact-match fingerprints in
+  the read-only fixture JSON report with `--check --json --fingerprint`.
+  Unmatched, unreadable or invalidated entries have a null matched
+  fingerprint; no additional fixture reads or changes to the existing
+  JSON mode, fixtures, generator algorithms or library implementation.
+  Three inert regressions cover mismatch, final recheck and CLI usage.
+
 - Emit a versioned per-fixture JSON report with `--check --json`,
   including first differing byte or null, stable status codes and the
   final inventory recheck outcome. Retain the plain diagnostics and

@@ -5,6 +5,7 @@ from io import StringIO
 from pathlib import Path
 import shutil
 import json
+import hashlib
 import os
 import subprocess
 import sys
@@ -339,6 +340,76 @@ class FixtureCheckerTests(unittest.TestCase):
         self.assertEqual(len(diagnostics), 1)
         self.assertNotIn("inert read failure", json.dumps(report))
 
+    def test_fingerprints_are_optional_and_cover_only_exact_matches(self):
+        cases = ((b"", b"", "match"), (b"abc", b"abc", "match"),
+                 (b"axc", b"abc", "different_byte"),
+                 (b"ab", b"abc", "truncated"),
+                 (b"abcd", b"abc", "trailing"),
+                 (None, b"abc", "read_error"))
+        fixtures = []
+        for i, (actual, expected, _) in enumerate(cases):
+            path = self.root / f"{i}.kat"
+            if actual is not None:
+                path.write_bytes(actual)
+            fixtures.append((path, expected))
+        diagnostics = []
+        plain = vectors.fixture_report(fixtures, diagnostic=diagnostics.append)
+        structured = vectors.fixture_report(fixtures, diagnostic=lambda _: None,
+                                            fingerprint=True)
+        for baseline, row, (actual, expected, status) in zip(
+                plain["entries"], structured["entries"], cases):
+            digest = hashlib.sha256(expected).hexdigest()
+            self.assertEqual(row, {**baseline, "expected_sha256": digest,
+                "matched_sha256": digest if status == "match" else None})
+            self.assertEqual(row["status"], status)
+        self.assertEqual([path.read_bytes() if path.exists() else None
+                          for path, _ in fixtures],
+                         [actual for actual, _, _ in cases])
+
+    def test_fingerprint_cleared_after_final_inventory_recheck(self):
+        second = self.root / "second.kat"
+        self.file.write_bytes(self.expected)
+        second.write_bytes(b"other")
+        original = vectors._read_fixture
+        reads = []
+        def read(path, limit, **kwargs):
+            reads.append((path, limit))
+            result = original(path, limit, **kwargs)
+            if path == second:
+                self.file.write_bytes(self.expected + b"x")
+            return result
+        with patch.object(vectors, "_read_fixture", read):
+            report = vectors.fixture_report(
+                ((self.file, self.expected), (second, b"other")),
+                diagnostic=lambda _: None, fingerprint=True)
+        first, last = report["entries"]
+        self.assertFalse(report["matched"])
+        self.assertEqual(first["status"], "inventory_changed")
+        self.assertEqual(first["expected_sha256"],
+                         hashlib.sha256(self.expected).hexdigest())
+        self.assertIsNone(first["matched_sha256"])
+        self.assertEqual(last["matched_sha256"], hashlib.sha256(b"other").hexdigest())
+        self.assertEqual(reads, [(self.file, len(self.expected)+1), (second, 6)])
+
+    def test_fingerprint_cli_requires_check_and_json(self):
+        script = str(Path(vectors.__file__).resolve())
+        for args in (("--fingerprint",), ("--check", "--fingerprint"),
+                     ("--long", "--fingerprint"), ("--json", "--fingerprint")):
+            result = subprocess.run([sys.executable, script, *args],
+                                    cwd=self.root, capture_output=True, check=False)
+            self.assertEqual(result.returncode, 2)
+            self.assertEqual(result.stdout, b"")
+        result = subprocess.run([sys.executable, script, "--check", "--fingerprint", "--json"],
+                                cwd=self.root, capture_output=True, check=False)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stderr, b"")
+        report = json.loads(result.stdout)
+        self.assertTrue(report["matched"])
+        for row, path in zip(report["entries"], (vectors.FIXTURES, vectors.LONG_FIXTURES)):
+            digest = hashlib.sha256(path.read_bytes()).hexdigest()
+            self.assertEqual(row["expected_sha256"], digest)
+            self.assertEqual(row["matched_sha256"], digest)
+
     def test_cli_from_unrelated_directory_and_two_independent_failures(self):
         repo=self.root/"repo"; scripts=repo/"scripts"; data=repo/"tests"/"data"
         scripts.mkdir(parents=True);data.mkdir(parents=True)
@@ -385,6 +456,15 @@ class FixtureCheckerTests(unittest.TestCase):
                        {"file":long.name,"expected_bytes":len(vectors.generate_long()),
                         "status":"read_error","first_difference":None}]})
 
+        fingerprints=run("--check","--json","--fingerprint")
+        self.assertEqual(fingerprints.returncode,1)
+        self.assertEqual(fingerprints.stderr,failure.stderr)
+        enriched=json.loads(fingerprints.stdout)
+        self.assertEqual([row["matched_sha256"] for row in enriched["entries"]],
+                         [None,None])
+        self.assertEqual([row["expected_sha256"] for row in enriched["entries"]],
+                         [hashlib.sha256(saved).hexdigest(),
+                          hashlib.sha256(vectors.generate_long()).hexdigest()])
         self.assertEqual(boundary.read_bytes(),saved+b"\n")
         self.assertFalse(long.exists())
 
